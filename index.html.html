@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MaCaisse">
+<title>MaCaisse Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0f13;--surface:#1a1a24;--surface2:#22222f;--surface3:#2a2a3a;--border:#2e2e42;--text:#f0f0f8;--text2:#9090b0;--text3:#5a5a78;--accent:#6c63ff;--accent2:#8b83ff;--accent-soft:rgba(108,99,255,.15);--green:#22c55e;--green-soft:rgba(34,197,94,.12);--red:#ef4444;--red-soft:rgba(239,68,68,.12);--orange:#f97316;--orange-soft:rgba(249,115,22,.12);--blue:#3b82f6;--blue-soft:rgba(59,130,246,.12);--yellow:#eab308;--yellow-soft:rgba(234,179,8,.12);--alipay:#1677ff;--orange-money:#ff6600;--mvola:#e30613;--caisse-color:#22c55e;--radius:14px;--radius-sm:8px;--shadow:0 4px 24px rgba(0,0,0,.4);--font:'DM Sans',sans-serif;--mono:'DM Mono',monospace}
+.light{--bg:#f5f5fa;--surface:#fff;--surface2:#f0f0f7;--surface3:#e8e8f0;--border:#dcdcec;--text:#12121e;--text2:#50507a;--text3:#9090b8;--accent-soft:rgba(108,99,255,.1);--green-soft:rgba(34,197,94,.1);--red-soft:rgba(239,68,68,.1);--orange-soft:rgba(249,115,22,.1);--blue-soft:rgba(59,130,246,.1);--yellow-soft:rgba(234,179,8,.1);--shadow:0 4px 24px rgba(0,0,0,.08)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+#app{display:flex;flex-direction:column;height:100vh;max-width:480px;margin:0 auto;position:relative}
+#header{padding:14px 16px 12px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
+#content{flex:1;overflow-y:auto;padding-bottom:80px}
+#bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:100;padding:6px 0 env(safe-area-inset-bottom,6px)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border:none;background:none;color:var(--text3);cursor:pointer;font-family:var(--font);transition:color .2s;font-size:9px;font-weight:600}
+.nav-btn svg{width:20px;height:20px}.nav-btn.active{color:var(--accent)}.nav-btn.active svg{filter:drop-shadow(0 0 5px var(--accent))}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin:0 0 10px}
+.card-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--text3);margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:var(--radius-sm);border:none;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:active{transform:scale(.97)}
+.btn-ghost{background:var(--surface2);color:var(--text2)}.btn-ghost:active{background:var(--surface3)}
+.btn-danger{background:var(--red-soft);color:var(--red)}.btn-success{background:var(--green-soft);color:var(--green)}
+.btn-warn{background:var(--orange-soft);color:var(--orange)}
+.btn-sm{padding:6px 11px;font-size:12px}.btn-xs{padding:4px 8px;font-size:11px}.btn-full{width:100%}
+.btn-icon{width:36px;height:36px;padding:0;border-radius:var(--radius-sm);background:var(--surface2);border:none;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.input-group{margin-bottom:12px}.input-label{font-size:11px;font-weight:700;color:var(--text2);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:.5px}
+.input{width:100%;padding:10px 13px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--font);font-size:14px;outline:none;transition:border-color .2s}
+.input:focus{border-color:var(--accent)}select.input{cursor:pointer}textarea.input{resize:vertical;min-height:70px}
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.badge-green{background:var(--green-soft);color:var(--green)}.badge-red{background:var(--red-soft);color:var(--red)}
+.badge-blue{background:var(--blue-soft);color:var(--blue)}.badge-orange{background:var(--orange-soft);color:var(--orange)}
+.badge-purple{background:var(--accent-soft);color:var(--accent)}.badge-yellow{background:var(--yellow-soft);color:var(--yellow)}
+.amount{font-family:var(--mono);font-weight:500}.amount-pos{color:var(--green)}.amount-neg{color:var(--red)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(5px);z-index:200;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border-radius:20px 20px 0 0;width:100%;max-width:480px;margin:0 auto;padding:18px 18px 24px;max-height:92vh;overflow-y:auto;transform:translateY(30px);transition:transform .3s}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 14px}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:14px}
+.section{padding:14px 14px 0}
+#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--surface);border:1px solid var(--border);border-radius:30px;padding:9px 16px;font-size:12px;font-weight:700;z-index:999;transition:transform .3s;box-shadow:var(--shadow);white-space:nowrap}
+#toast.show{transform:translateX(-50%) translateY(0)}#toast.success{border-color:var(--green);color:var(--green)}#toast.error{border-color:var(--red);color:var(--red)}#toast.warn{border-color:var(--orange);color:var(--orange)}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.dash-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px}
+.dash-card .lbl{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px}
+.dash-card .val{font-size:18px;font-weight:700;font-family:var(--mono);margin-top:3px}
+.dash-card .sub{font-size:10px;color:var(--text3);margin-top:2px}.dash-wide{grid-column:1/-1}
+.c-alipay{border-left:3px solid var(--alipay)}.c-orange{border-left:3px solid var(--orange-money)}
+.c-mvola{border-left:3px solid var(--mvola)}.c-caisse{border-left:3px solid var(--caisse-color)}
+.tx-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.tx-item:last-child{border-bottom:none}
+.tx-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+.tx-info{flex:1;min-width:0}.tx-info .nm{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-info .mt{font-size:10px;color:var(--text3);margin-top:2px}
+.tx-amt{font-family:var(--mono);font-size:13px;font-weight:700}
+.receipt-box{font-family:var(--mono);font-size:12px;background:#fff;color:#000;padding:14px;border-radius:8px;line-height:1.7}
+.r-center{text-align:center}.r-div{border-top:1px dashed #000;margin:6px 0}.r-row{display:flex;justify-content:space-between}.r-bold{font-weight:700;font-size:14px}
+.chart-wrap{display:flex;align-items:flex-end;gap:3px;height:70px}
+.chart-bar{flex:1;border-radius:4px 4px 0 0;min-height:3px;transition:height .5s}
+.chart-lbl{flex:1;text-align:center;font-size:8px;color:var(--text3);margin-top:3px}
+.product-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.p-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:11px;cursor:pointer;transition:all .15s;position:relative}
+.p-card:active{transform:scale(.96);border-color:var(--accent)}
+.p-card .pn{font-size:12px;font-weight:700;margin-top:3px}.p-card .pp{font-size:15px;font-weight:700;font-family:var(--mono);color:var(--accent);margin-top:3px}
+.p-card .pc{font-size:10px;color:var(--text3);margin-top:2px}
+.p-card .ref-badge{position:absolute;top:6px;right:6px;background:var(--accent-soft);color:var(--accent);font-size:9px;font-weight:700;padding:2px 5px;border-radius:4px}
+.cart-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}
+.cart-item:last-child{border-bottom:none}
+.qty-btn{width:26px;height:26px;border-radius:7px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0}
+.stat-row:not(:last-child){border-bottom:1px solid var(--border)}
+.tabs{display:flex;gap:5px;background:var(--surface2);border-radius:var(--radius-sm);padding:3px}
+.tab{flex:1;padding:6px;text-align:center;font-size:11px;font-weight:700;border-radius:6px;cursor:pointer;color:var(--text3);transition:all .2s;border:none;background:none;font-family:var(--font)}
+.tab.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.search-bar{display:flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 12px}
+.search-bar input{border:none;background:none;color:var(--text);font-family:var(--font);font-size:13px;width:100%;outline:none}
+.toggle{width:42px;height:24px;background:var(--surface3);border-radius:12px;position:relative;cursor:pointer;transition:background .2s;border:none;flex-shrink:0}
+.toggle.on{background:var(--accent)}.toggle::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.toggle.on::after{left:21px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border)}.setting-row:last-child{border-bottom:none}
+.empty{text-align:center;padding:30px 16px;color:var(--text3)}.empty p{font-size:13px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.ani{animation:fadeIn .2s ease}
+.page{display:none}.page.active{display:block;animation:fadeIn .2s ease}
+.ref-chip{display:inline-flex;align-items:center;gap:4px;background:var(--accent-soft);color:var(--accent);padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;font-family:var(--mono)}
+.status-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700}
+.status-complete{background:var(--green-soft);color:var(--green)}
+.status-partial{background:var(--yellow-soft);color:var(--yellow)}
+.status-pending{background:var(--orange-soft);color:var(--orange)}
+.cat-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.cat-bar::-webkit-scrollbar{display:none}
+.info-box{border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:10px}
+.info-blue{background:var(--blue-soft);border:1px solid var(--blue)}
+.info-orange{background:var(--orange-soft);border:1px solid var(--orange)}
+.info-green{background:var(--green-soft);border:1px solid var(--green)}
+.info-red{background:var(--red-soft);border:1px solid var(--red)}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.rentab-bar{height:8px;border-radius:4px;background:var(--surface3);overflow:hidden;margin-top:4px}
+.rentab-fill{height:100%;border-radius:4px;background:var(--green);transition:width .5s}
+@media print{body *{visibility:hidden}#print-zone,#print-zone *{visibility:visible}#print-zone{position:fixed;left:0;top:0;width:80mm}body{background:#fff}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="header">
+    <div style="display:flex;align-items:center;gap:9px;">
+      <div style="width:30px;height:30px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+        <svg width="16" height="16" fill="#fff" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
+      </div>
+      <div>
+        <div id="header-title" style="font-size:15px;font-weight:700;letter-spacing:-.3px;">MaCaisse Pro</div>
+        <div id="header-date" style="font-size:9px;color:var(--text3);"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn-icon" onclick="toggleTheme()"><svg id="theme-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+      <button class="btn-icon" onclick="openSettings()"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    </div>
+  </div>
+
+  <div id="content">
+
+    <!-- ===== TABLEAU DE BORD ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="section">
+        <div style="height:12px;"></div>
+        <div class="card-title">💰 Soldes Caisses</div>
+        <div class="dash-grid" id="dash-balances"></div>
+
+        <div class="card-title" style="margin-top:4px;">📊 Aujourd'hui</div>
+        <div class="dash-grid">
+          <div class="dash-card"><div class="lbl">Ventes</div><div class="val amount-pos" id="d-sales">0</div><div class="sub" id="d-sales-n">0 tx</div></div>
+          <div class="dash-card"><div class="lbl">Coûts Achat</div><div class="val amount-neg" id="d-costs">0</div><div class="sub" id="d-costs-n">0 achat(s)</div></div>
+          <div class="dash-card"><div class="lbl">Gains Extra</div><div class="val amount-pos" id="d-gains">0</div><div class="sub" id="d-gains-n">0 entrée(s)</div></div>
+          <div class="dash-card"><div class="lbl">Dépenses</div><div class="val amount-neg" id="d-exp">0</div><div class="sub" id="d-exp-n">0</div></div>
+          <div class="dash-card dash-wide" style="background:linear-gradient(135deg,rgba(108,99,255,.15),rgba(108,99,255,.05));border-color:var(--accent);">
+            <div class="lbl" style="color:var(--accent);">Bénéfice Net du Jour</div>
+            <div class="val" id="d-profit" style="color:var(--accent);">0</div>
+          </div>
+        </div>
+
+        <div class="card-title" style="margin-top:4px;">📈 Ventes — 7 jours</div>
+        <div class="card">
+          <div class="chart-wrap" id="chart-bars"></div>
+          <div style="display:flex;gap:3px;margin-top:3px;" id="chart-lbls"></div>
+        </div>
+
+        <div class="card-title" style="margin-top:4px;">🗓️ Ce mois</div>
+        <div class="dash-grid">
+          <div class="dash-card"><div class="lbl">Ventes</div><div class="val" id="m-sales">0</div></div>
+          <div class="dash-card"><div class="lbl">Coûts</div><div class="val amount-neg" id="m-costs">0</div></div>
+          <div class="dash-card"><div class="lbl">Bénéfice</div><div class="val" id="m-profit">0</div></div>
+          <div class="dash-card"><div class="lbl">Transactions</div><div class="val" id="m-count">0</div></div>
+        </div>
+
+        <div class="card-title" style="margin-top:4px;">🏆 Rentabilité par Catégorie</div>
+        <div class="card" id="dash-categories"></div>
+
+        <div class="card-title" style="margin-top:4px;">🥇 Top Produits</div>
+        <div class="card" id="dash-top-products"></div>
+        <div style="height:8px;"></div>
+      </div>
+    </div>
+
+    <!-- ===== CAISSE (VENTE) ===== -->
+    <div class="page" id="page-caisse">
+      <div class="section">
+        <div style="height:12px;"></div>
+        <div style="display:flex;gap:7px;margin-bottom:10px;">
+          <div class="search-bar" style="flex:1;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input placeholder="Rechercher..." id="product-search" oninput="filterProducts()">
+          </div>
+          <button class="btn-icon" onclick="openAddProduct(null)" title="Nouveau produit">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button class="btn-icon" style="color:var(--accent);" onclick="navigate('receipt',null)" title="Reçus">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          </button>
+        </div>
+        <div class="cat-bar" id="sale-cat-bar"></div>
+        <div style="height:8px;"></div>
+        <div class="product-grid" id="product-grid"></div>
+
+        <div id="cart-section" style="display:none;margin-top:14px;">
+          <div class="card-title">🛒 Panier</div>
+          <div class="card">
+            <div id="cart-items"></div>
+            <div style="padding-top:8px;border-top:1px solid var(--border);margin-top:4px;">
+              <div class="stat-row"><span style="color:var(--text2);font-size:13px;">Sous-total</span><span class="amount" id="cart-sub">0 Ar</span></div>
+              <div id="disc-row" style="display:none;" class="stat-row"><span style="color:var(--red);font-size:13px;">Remise</span><span class="amount amount-neg" id="cart-disc-disp"></span></div>
+              <div class="stat-row"><span style="font-weight:700;">TOTAL</span><span class="amount" style="font-size:17px;font-weight:700;" id="cart-total">0 Ar</span></div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:8px;">
+            <div class="input-group" style="margin-bottom:10px;">
+              <label class="input-label">Remise (%)</label>
+              <input class="input" type="number" id="disc-pct" placeholder="0" min="0" max="100" oninput="updateCartTotal()">
+            </div>
+            <div class="input-group" style="margin-bottom:0;">
+              <label class="input-label">Caisse de paiement</label>
+              <select class="input" id="payment-caisse">
+                <option value="Caisse">💵 Caisse</option>
+                <option value="Mvola">📱 Mvola</option>
+                <option value="Orange Money">🟠 Orange Money</option>
+                <option value="Alipay">🔵 Alipay</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:7px;margin-top:8px;">
+            <button class="btn btn-ghost btn-sm" onclick="clearCart()">Vider</button>
+            <button class="btn btn-success btn-full" onclick="openCheckout()">✅ Valider la Vente</button>
+          </div>
+        </div>
+        <div style="height:8px;"></div>
+      </div>
+    </div>
+
+    <!-- ===== ACHATS & TRANSPORT ===== -->
+    <div class="page" id="page-achats">
+      <div class="section">
+        <div style="height:12px;"></div>
+        <div class="tabs" style="margin-bottom:12px;" id="achats-tabs">
+          <button class="tab active" onclick="setAchatsTab('refs',this)">📦 Références</button>
+          <button class="tab" onclick="setAchatsTab('costs',this)">💰 Coûts</button>
+          <button class="tab" onclick="setAchatsTab('transport',this)">🚢 Transport</button>
+        </div>
+
+        <!-- TAB: RÉFÉRENCES -->
+        <div id="achats-tab-refs">
+          <div style="display:flex;gap:7px;margin-bottom:10px;">
+            <div class="search-bar" style="flex:1;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input placeholder="Rechercher référence..." id="ref-search" oninput="renderRefs()">
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openAddRef(null)">+ Nouvelle Réf.</button>
+          </div>
+          <div id="refs-list"></div>
+        </div>
+
+        <!-- TAB: COÛTS D'ACHAT -->
+        <div id="achats-tab-costs" style="display:none;">
+          <div style="display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap;">
+            <button class="btn btn-danger btn-sm" onclick="openAddCost(null)">💰 + Coût d'Achat</button>
+            <button class="btn btn-ghost btn-sm" id="btn-filter-ref" onclick="toggleRefFilter()">🔍 Filtrer par Réf.</button>
+          </div>
+          <div id="costs-ref-filter" style="display:none;margin-bottom:10px;">
+            <select class="input" id="cost-ref-filter-sel" onchange="renderCosts()">
+              <option value="">— Toutes les références —</option>
+            </select>
+          </div>
+          <div id="costs-list"></div>
+        </div>
+
+        <!-- TAB: TRANSPORT -->
+        <div id="achats-tab-transport" style="display:none;">
+          <div style="display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap;">
+            <button class="btn btn-warn btn-sm" onclick="openAddTransport(null)">🚢 + Frais Transport</button>
+            <button class="btn btn-ghost btn-sm" onclick="toggleRefFilterTransport()">🔍 Filtrer par Réf.</button>
+          </div>
+          <div id="transport-ref-filter" style="display:none;margin-bottom:10px;">
+            <select class="input" id="transport-ref-filter-sel" onchange="renderTransports()">
+              <option value="">— Toutes les références —</option>
+            </select>
+          </div>
+          <div id="transports-list"></div>
+        </div>
+        <div style="height:8px;"></div>
+      </div>
+    </div>
+
+    <!-- ===== GAINS ===== -->
+    <div class="page" id="page-gains">
+      <div class="section">
+        <div style="height:12px;"></div>
+        <div id="gains-summary" style="margin-bottom:10px;"></div>
+        <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
+          <button class="btn btn-success btn-sm" onclick="openAddGain('livraison')">🚚 Livraison</button>
+          <button class="btn btn-success btn-sm" onclick="openAddGain('acompte')">💰 Acompte</button>
+          <button class="btn btn-success btn-sm" onclick="openAddGain('autre')">➕ Autre</button>
+        </div>
+        <div class="tabs" style="margin-bottom:10px;" id="gains-tabs">
+          <button class="tab active" onclick="setGainsTab('all',this)">Tous</button>
+          <button class="tab" onclick="setGainsTab('livraison',this)">Livraisons</button>
+          <button class="tab" onclick="setGainsTab('acompte',this)">Acomptes</button>
+          <button class="tab" onclick="setGainsTab('autre',this)">Autres</button>
+        </div>
+        <div id="gains-list"></div>
+        <div style="height:8px;"></div>
+      </div>
+    </div>
+
+    <!-- ===== HISTORIQUE ===== -->
+    <div class="page" id="page-history">
+      <div class="section">
+        <div style="height:12px;"></div>
+        <div class="tabs" style="margin-bottom:10px;" id="hist-tabs">
+          <button class="tab active" onclick="setHistTab('all',this)">Toutes</button>
+          <button class="tab" onclick="setHistTab('Caisse',this)">Caisse</button>
+          <button class="tab" onclick="setHistTab('Mvola',this)">Mvola</button>
+          <button class="tab" onclick="setHistTab('Orange Money',this)">Orange</button>
+          <button class="tab" onclick="setHistTab('Alipay',this)">Alipay</button>
+        </div>
+        <div style="display:flex;gap:7px;margin-bottom:10px;">
+          <input class="input" type="date" id="hist-from" style="flex:1;" oninput="renderHistory()">
+          <input class="input" type="date" id="hist-to" style="flex:1;" oninput="renderHistory()">
+        </div>
+        <div id="history-list"></div>
+        <div style="height:8px;"></div>
+      </div>
+    </div>
+
+    <!-- ===== REÇUS ===== -->
+    <div class="page" id="page-receipt">
+      <div class="section">
+        <div style="height:12px;"></div>
+        <div style="display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="openNewReceipt()">🧾 Nouveau Reçu</button>
+          <button class="btn btn-ghost btn-sm" onclick="printReceipt()">🖨️ Imprimer</button>
+          <button class="btn btn-ghost btn-sm" onclick="bluetoothPrint()">📶 BT Print</button>
+        </div>
+        <div id="receipt-preview" class="receipt-box" style="display:none;margin-bottom:12px;"></div>
+        <div class="card-title">Reçus Récents</div>
+        <div id="receipt-list"></div>
+        <div style="height:8px;"></div>
+      </div>
+    </div>
+
+    <!-- ===== COMPTES ===== -->
+    <div class="page" id="page-compte">
+      <div class="section">
+        <div style="height:12px;"></div>
+        <div id="compte-balances"></div>
+        <div style="display:flex;gap:7px;margin:10px 0 8px;flex-wrap:wrap;">
+          <button class="btn btn-success btn-sm" onclick="openFund('in')">📥 Entrée</button>
+          <button class="btn btn-danger btn-sm" onclick="openFund('expense')">📤 Sortie</button>
+          <button class="btn btn-ghost btn-sm" onclick="openTransfer()">🔄 Transfert</button>
+          <button class="btn btn-ghost btn-sm" onclick="openAlipayYuan()">¥ Yuan</button>
+        </div>
+        <div class="card-title" style="margin-top:4px;">Historique par Caisse</div>
+        <div class="tabs" style="margin-bottom:10px;" id="compte-tabs">
+          <button class="tab active" onclick="setCompteTab('Caisse',this)">Caisse</button>
+          <button class="tab" onclick="setCompteTab('Mvola',this)">Mvola</button>
+          <button class="tab" onclick="setCompteTab('Orange Money',this)">Orange</button>
+          <button class="tab" onclick="setCompteTab('Alipay',this)">Alipay</button>
+        </div>
+        <div id="compte-hist"></div>
+        <div style="height:8px;"></div>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+
+  <div id="bottom-nav">
+    <button class="nav-btn active" onclick="navigate('dashboard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Tableau
+    </button>
+    <button class="nav-btn" onclick="navigate('caisse',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Caisse
+    </button>
+    <button class="nav-btn" onclick="navigate('achats',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Achats
+    </button>
+    <button class="nav-btn" onclick="navigate('gains',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>Gains
+    </button>
+    <button class="nav-btn" onclick="navigate('compte',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Comptes
+    </button>
+  </div>
+</div><!-- end app -->
+
+<div id="toast"></div>
+<div id="print-zone" style="display:none;"></div>
+
+<!-- ====== MODALS ====== -->
+
+<!-- CHECKOUT -->
+<div class="modal-overlay" id="modal-checkout">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">✅ Confirmer la Vente</div>
+    <div id="checkout-summary"></div>
+    <div class="input-group" style="margin-top:12px;">
+      <label class="input-label">Montant reçu (Ar)</label>
+      <input class="input" type="number" id="amt-received" placeholder="0" oninput="calcChange()">
+    </div>
+    <div id="change-disp" style="display:none;font-family:var(--mono);font-size:16px;font-weight:700;color:var(--green);margin-bottom:12px;">Rendu: <span id="change-amt"></span> Ar</div>
+    <div class="input-group">
+      <label class="input-label">Note</label>
+      <input class="input" id="sale-note" placeholder="Optionnel...">
+    </div>
+    <div style="display:flex;gap:7px;">
+      <button class="btn btn-ghost" onclick="closeModal('modal-checkout')">Annuler</button>
+      <button class="btn btn-primary btn-full" onclick="completeSale()">Valider & Reçu</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT PRODUCT -->
+<div class="modal-overlay" id="modal-product">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="product-modal-title">➕ Nouveau Produit</div>
+    <input type="hidden" id="edit-product-id">
+    <div class="input-group"><label class="input-label">Nom *</label><input class="input" id="p-name" placeholder="Ex: T-Shirt blanc L"></div>
+    <div class="input-group"><label class="input-label">Prix de vente (Ar) *</label><input class="input" type="number" id="p-price" placeholder="0"></div>
+    <div class="input-group">
+      <label class="input-label">Catégorie</label>
+      <input class="input" id="p-cat" placeholder="Ex: Vêtements, Électronique..." list="cat-datalist">
+      <datalist id="cat-datalist" id="p-cat-datalist"></datalist>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Référence d'achat (optionnel)</label>
+      <select class="input" id="p-ref">
+        <option value="">— Aucune référence —</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:7px;">
+      <div class="input-group" style="flex:1;margin-bottom:0;"><label class="input-label">Stock (0=∞)</label><input class="input" type="number" id="p-stock" placeholder="0"></div>
+      <div class="input-group" style="flex:1;margin-bottom:0;"><label class="input-label">Emoji</label><input class="input" id="p-emoji" placeholder="🛒" maxlength="4"></div>
+    </div>
+    <div style="display:flex;gap:7px;margin-top:12px;">
+      <button class="btn btn-ghost" onclick="closeModal('modal-product')">Annuler</button>
+      <button class="btn btn-primary btn-full" onclick="saveProduct()">Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD REFERENCE -->
+<div class="modal-overlay" id="modal-ref">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="ref-modal-title">📦 Nouvelle Référence</div>
+    <input type="hidden" id="edit-ref-id">
+    <div class="info-box info-blue" style="margin-bottom:12px;">
+      <div style="font-size:11px;color:var(--blue);">Une référence regroupe un article acheté avec ses coûts et ses frais de transport, même enregistrés à des dates différentes.</div>
+    </div>
+    <div class="input-group"><label class="input-label">Code Référence *</label><input class="input" id="ref-code" placeholder="Ex: REF-2025-001, CMD-CHINE-47..."></div>
+    <div class="input-group"><label class="input-label">Désignation *</label><input class="input" id="ref-name" placeholder="Ex: Lot 50 T-shirts blancs"></div>
+    <div class="input-group">
+      <label class="input-label">Catégorie</label>
+      <input class="input" id="ref-cat" placeholder="Ex: Vêtements, Électronique..." list="ref-cat-datalist">
+      <datalist id="ref-cat-datalist"></datalist>
+    </div>
+    <div class="input-group"><label class="input-label">Quantité totale achetée</label><input class="input" type="number" id="ref-qty" placeholder="0"></div>
+    <div class="input-group"><label class="input-label">Note / Fournisseur</label><input class="input" id="ref-note" placeholder="Ex: Aliexpress, commande n°..."></div>
+    <div style="display:flex;gap:7px;">
+      <button class="btn btn-ghost" onclick="closeModal('modal-ref')">Annuler</button>
+      <button class="btn btn-primary btn-full" onclick="saveRef()">Créer la Référence</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD COST (Coût d'achat) -->
+<div class="modal-overlay" id="modal-cost">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">💰 Enregistrer un Coût d'Achat</div>
+    <div class="input-group">
+      <label class="input-label">Référence liée *</label>
+      <select class="input" id="cost-ref-id" onchange="updateCostRefInfo()">
+        <option value="">— Sélectionner une référence —</option>
+      </select>
+    </div>
+    <div id="cost-ref-info" style="display:none;" class="info-box info-blue" style="margin-bottom:10px;"></div>
+    <div class="info-box info-blue" style="margin-bottom:12px;">
+      <div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:6px;">💱 Prix d'achat en Yuan (¥ CNY)</div>
+      <div style="display:flex;gap:7px;margin-bottom:6px;">
+        <div style="flex:1;"><label class="input-label">Prix unitaire (¥)</label><input class="input" type="number" id="cost-price-yuan" placeholder="0.00" oninput="calcCostTotal()"></div>
+        <div style="flex:1;"><label class="input-label">Quantité</label><input class="input" type="number" id="cost-qty" placeholder="1" value="1" oninput="calcCostTotal()"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+        <span style="font-size:11px;color:var(--text2);">Taux actuel:</span>
+        <span style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--blue);" id="cost-rate-disp">1¥ = 0 Ar</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+        <span style="font-size:11px;color:var(--text2);">Sous-total achat:</span>
+        <span style="font-family:var(--mono);font-size:12px;font-weight:700;" id="cost-sub-disp">0 Ar</span>
+      </div>
+    </div>
+    <div class="input-group"><label class="input-label">Date de l'achat</label><input class="input" type="date" id="cost-date"></div>
+    <div class="input-group"><label class="input-label">Caisse de paiement (débitée)</label>
+      <select class="input" id="cost-caisse">
+        <option value="Alipay">🔵 Alipay</option>
+        <option value="Caisse">💵 Caisse</option>
+        <option value="Mvola">📱 Mvola</option>
+        <option value="Orange Money">🟠 Orange Money</option>
+      </select>
+    </div>
+    <div class="input-group"><label class="input-label">Note</label><input class="input" id="cost-note" placeholder="Ex: Versement acompte Alibaba..."></div>
+    <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:10px;margin-bottom:12px;">
+      <div class="stat-row"><span style="font-size:13px;">Total coût achat</span><span class="amount amount-neg" style="font-size:15px;font-weight:700;" id="cost-total-disp">0 Ar</span></div>
+    </div>
+    <div style="display:flex;gap:7px;">
+      <button class="btn btn-ghost" onclick="closeModal('modal-cost')">Annuler</button>
+      <button class="btn btn-danger btn-full" onclick="saveCost()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD TRANSPORT -->
+<div class="modal-overlay" id="modal-transport">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🚢 Enregistrer Frais de Transport</div>
+    <div class="input-group">
+      <label class="input-label">Référence liée *</label>
+      <select class="input" id="tp-ref-id">
+        <option value="">— Sélectionner une référence —</option>
+      </select>
+    </div>
+    <div class="info-box info-orange" style="margin-bottom:12px;">
+      <div style="font-size:11px;font-weight:700;color:var(--orange);margin-bottom:8px;">🚢 Calcul Frais de Transport</div>
+      <div style="display:flex;gap:7px;margin-bottom:6px;">
+        <div style="flex:1;"><label class="input-label">Poids total (kg)</label><input class="input" type="number" id="tp-weight" placeholder="0.0" oninput="calcTransport()"></div>
+        <div style="flex:1;"><label class="input-label">Prix par kg (Ar)</label><input class="input" type="number" id="tp-price-kg" placeholder="0" oninput="calcTransport()"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:11px;color:var(--text2);">Frais transport:</span>
+        <span style="font-family:var(--mono);font-size:14px;font-weight:700;color:var(--orange);" id="tp-total-disp">0 Ar</span>
+      </div>
+    </div>
+    <div class="input-group"><label class="input-label">Transporteur / Note</label><input class="input" id="tp-note" placeholder="Ex: DHL, transporteur X..."></div>
+    <div class="input-group"><label class="input-label">Date de réception</label><input class="input" type="date" id="tp-date"></div>
+    <div class="input-group"><label class="input-label">Caisse de paiement (débitée)</label>
+      <select class="input" id="tp-caisse">
+        <option value="Caisse">💵 Caisse</option>
+        <option value="Alipay">🔵 Alipay</option>
+        <option value="Mvola">📱 Mvola</option>
+        <option value="Orange Money">🟠 Orange Money</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:7px;">
+      <button class="btn btn-ghost" onclick="closeModal('modal-transport')">Annuler</button>
+      <button class="btn btn-warn btn-full" onclick="saveTransport()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- REF DETAIL -->
+<div class="modal-overlay" id="modal-ref-detail">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📦 Détail Référence</div>
+    <div id="ref-detail-content"></div>
+    <div style="display:flex;gap:7px;margin-top:12px;">
+      <button class="btn btn-ghost" onclick="closeModal('modal-ref-detail')">Fermer</button>
+      <button class="btn btn-ghost btn-sm" id="ref-edit-btn">✏️ Modifier</button>
+      <button class="btn btn-danger btn-sm" id="ref-delete-btn">🗑️</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAIN MODAL -->
+<div class="modal-overlay" id="modal-gain">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="gain-modal-title">💰 Enregistrer un Gain</div>
+    <input type="hidden" id="gain-type">
+    <div class="input-group"><label class="input-label">Description *</label><input class="input" id="gain-desc" placeholder="Ex: Livraison client Ahmed"></div>
+    <div id="gain-livraison-extra" style="display:none;">
+      <div class="info-box info-green" style="margin-bottom:10px;">
+        <div style="font-size:11px;font-weight:700;color:var(--green);margin-bottom:6px;">🚚 Détail Livraison</div>
+        <div class="input-group" style="margin-bottom:6px;"><label class="input-label">Client</label><input class="input" id="gain-client" placeholder="Nom du client"></div>
+        <div style="display:flex;gap:7px;">
+          <div style="flex:1;"><label class="input-label">Poids (kg)</label><input class="input" type="number" id="gain-weight" placeholder="0.0" oninput="calcGainLiv()"></div>
+          <div style="flex:1;"><label class="input-label">Prix/kg (Ar)</label><input class="input" type="number" id="gain-prixkg" placeholder="0" oninput="calcGainLiv()"></div>
+        </div>
+      </div>
+    </div>
+    <div class="input-group"><label class="input-label">Montant (Ar) *</label><input class="input" type="number" id="gain-amount" placeholder="0"></div>
+    <div class="input-group"><label class="input-label">Caisse de réception (créditée)</label>
+      <select class="input" id="gain-caisse">
+        <option value="Caisse">💵 Caisse</option>
+        <option value="Mvola">📱 Mvola</option>
+        <option value="Orange Money">🟠 Orange Money</option>
+        <option value="Alipay">🔵 Alipay</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:7px;">
+      <button class="btn btn-ghost" onclick="closeModal('modal-gain')">Annuler</button>
+      <button class="btn btn-success btn-full" onclick="saveGain()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- FUND MODAL -->
+<div class="modal-overlay" id="modal-fund">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="fund-title">📥 Entrée de fonds</div>
+    <input type="hidden" id="fund-type">
+    <div class="input-group"><label class="input-label">Caisse</label>
+      <select class="input" id="fund-caisse">
+        <option value="Caisse">💵 Caisse</option><option value="Mvola">📱 Mvola</option>
+        <option value="Orange Money">🟠 Orange Money</option><option value="Alipay">🔵 Alipay</option>
+      </select>
+    </div>
+    <div class="input-group"><label class="input-label">Montant (Ar) *</label><input class="input" type="number" id="fund-amount" placeholder="0"></div>
+    <div class="input-group"><label class="input-label">Description</label><input class="input" id="fund-desc" placeholder="Motif..."></div>
+    <div style="display:flex;gap:7px;">
+      <button class="btn btn-ghost" onclick="closeModal('modal-fund')">Annuler</button>
+      <button class="btn btn-primary btn-full" id="fund-submit-btn" onclick="saveFund()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- TRANSFER -->
+<div class="modal-overlay" id="modal-transfer">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🔄 Transfert entre Caisses</div>
+    <div class="input-group"><label class="input-label">De</label>
+      <select class="input" id="tf-from"><option value="Caisse">💵 Caisse</option><option value="Mvola">📱 Mvola</option><option value="Orange Money">🟠 Orange Money</option><option value="Alipay">🔵 Alipay</option></select>
+    </div>
+    <div class="input-group"><label class="input-label">Vers</label>
+      <select class="input" id="tf-to"><option value="Mvola">📱 Mvola</option><option value="Orange Money">🟠 Orange Money</option><option value="Alipay">🔵 Alipay</option><option value="Caisse">💵 Caisse</option></select>
+    </div>
+    <div class="input-group"><label class="input-label">Montant (Ar)</label><input class="input" type="number" id="tf-amount" placeholder="0"></div>
+    <div style="display:flex;gap:7px;">
+      <button class="btn btn-ghost" onclick="closeModal('modal-transfer')">Annuler</button>
+      <button class="btn btn-primary btn-full" onclick="saveTransfer()">Transférer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ALIPAY YUAN -->
+<div class="modal-overlay" id="modal-yuan">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🔵 Alipay — Solde Yuan ¥</div>
+    <div style="background:rgba(22,119,255,.08);border:1px solid var(--alipay);border-radius:var(--radius-sm);padding:14px;margin-bottom:14px;">
+      <div style="font-size:11px;color:var(--text2);">Solde actuel en Yuan</div>
+      <div style="font-size:26px;font-weight:700;font-family:var(--mono);color:var(--alipay);" id="yuan-bal-disp">¥ 0.00</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:2px;" id="yuan-ar-disp">≈ 0 Ar</div>
+    </div>
+    <div class="input-group"><label class="input-label">Taux de change (1¥ = ? Ar)</label><input class="input" type="number" id="yuan-rate" placeholder="650" oninput="updateYuanPreview()">
+      <div style="font-size:10px;color:var(--text3);margin-top:3px;">Taux actuel: <span id="yuan-rate-current"></span></div>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Ajustement solde ¥</label>
+      <div style="display:flex;gap:7px;">
+        <input class="input" type="number" id="yuan-adj" placeholder="0.00" style="flex:1;" oninput="updateYuanPreview()">
+        <select class="input" style="width:auto;" id="yuan-adj-type" onchange="updateYuanPreview()">
+          <option value="add">+ Ajouter</option><option value="sub">− Retirer</option><option value="set">= Définir</option>
+        </select>
+      </div>
+    </div>
+    <div id="yuan-preview" style="font-size:12px;color:var(--text2);margin-bottom:12px;"></div>
+    <div style="display:flex;gap:7px;">
+      <button class="btn btn-ghost" onclick="closeModal('modal-yuan')">Fermer</button>
+      <button class="btn btn-primary btn-full" onclick="saveYuan()">Appliquer</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW RECEIPT MANUAL -->
+<div class="modal-overlay" id="modal-receipt-new">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🧾 Nouveau Reçu Manuel</div>
+    <div class="input-group"><label class="input-label">Client</label><input class="input" id="rc-client" placeholder="Optionnel..."></div>
+    <div class="card-title">Articles</div>
+    <div id="rc-items-list"></div>
+    <button class="btn btn-ghost btn-sm" style="margin-bottom:10px;" onclick="addRcLine()">+ Ajouter ligne</button>
+    <div class="input-group"><label class="input-label">Remise (%)</label><input class="input" type="number" id="rc-disc" placeholder="0"></div>
+    <div class="input-group"><label class="input-label">Caisse</label>
+      <select class="input" id="rc-caisse"><option value="Caisse">💵 Caisse</option><option value="Mvola">📱 Mvola</option><option value="Orange Money">🟠 Orange Money</option><option value="Alipay">🔵 Alipay</option></select>
+    </div>
+    <div style="display:flex;gap:7px;">
+      <button class="btn btn-ghost" onclick="closeModal('modal-receipt-new')">Annuler</button>
+      <button class="btn btn-primary btn-full" onclick="saveManualReceipt()">Créer & Prévisualiser</button>
+    </div>
+  </div>
+</div>
+
+<!-- TX DETAIL -->
+<div class="modal-overlay" id="modal-tx">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📄 Détail Transaction</div>
+    <div id="tx-detail"></div>
+    <div style="display:flex;gap:7px;margin-top:12px;">
+      <button class="btn btn-ghost" onclick="closeModal('modal-tx')">Fermer</button>
+      <button class="btn btn-ghost btn-sm" id="tx-print-btn">🖨️</button>
+      <button class="btn btn-danger btn-sm" id="tx-del-btn">🗑️</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="modal-overlay" id="modal-settings">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">⚙️ Paramètres</div>
+    <div class="card-title">Boutique</div>
+    <div class="input-group"><label class="input-label">Nom</label><input class="input" id="s-name" placeholder="Ma Boutique"></div>
+    <div class="input-group"><label class="input-label">Téléphone</label><input class="input" id="s-phone" placeholder="+261..."></div>
+    <div class="input-group"><label class="input-label">Adresse</label><input class="input" id="s-addr" placeholder="Antananarivo, Madagascar"></div>
+    <div class="input-group"><label class="input-label">Devise</label>
+      <select class="input" id="s-currency"><option value="Ar">Ariary (Ar)</option><option value="MGA">MGA</option><option value="€">Euro (€)</option><option value="$">Dollar ($)</option></select>
+    </div>
+    <div class="input-group"><label class="input-label">Taux Yuan CNY → Ariary (1¥ = ? Ar)</label><input class="input" type="number" id="s-yuan-rate" placeholder="650"></div>
+    <div class="input-group"><label class="input-label">Pied de reçu</label><textarea class="input" id="s-footer" placeholder="Merci pour votre achat!"></textarea></div>
+    <div class="card-title" style="margin-top:2px;">Apparence</div>
+    <div class="setting-row"><div><div style="font-size:13px;font-weight:600;">Mode sombre</div></div><button class="toggle on" id="toggle-dark" onclick="toggleTheme()"></button></div>
+    <div class="setting-row"><div><div style="font-size:13px;font-weight:600;">Alertes stock bas</div></div><button class="toggle on" id="toggle-stock" onclick="toggleSetting('stock_alert',this)"></button></div>
+    <div class="card-title" style="margin-top:4px;">Données</div>
+    <div style="display:flex;gap:7px;margin-top:6px;">
+      <button class="btn btn-ghost btn-sm btn-full" onclick="exportData()">📤 Exporter</button>
+      <button class="btn btn-ghost btn-sm btn-full" onclick="document.getElementById('import-file').click()">📥 Importer</button>
+    </div>
+    <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importData(this)">
+    <button class="btn btn-danger btn-sm btn-full" style="margin-top:8px;" onclick="clearAll()">🗑️ Réinitialiser toutes les données</button>
+    <div style="text-align:center;margin-top:14px;font-size:10px;color:var(--text3);">MaCaisse Pro v2.0 · YD801 BT Ready</div>
+    <div style="margin-top:10px;"><button class="btn btn-primary btn-full" onclick="saveSettings()">Sauvegarder</button></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// STATE (données vierges — aucun localStorage préexistant utilisé)
+// ============================================================
+const DEFAULT_STATE = () => ({
+  transactions: [],
+  products: [],
+  refs: [],          // références d'achat
+  costs: [],         // coûts d'achat liés aux refs
+  transports: [],    // frais de transport liés aux refs
+  gains: [],         // livraisons, acomptes, autres gains
+  balances: { Caisse: 0, Mvola: 0, 'Orange Money': 0, Alipay: 0 },
+  alipay_yuan: 0,
+  receipts: [],
+  settings: {
+    shop_name: 'MaCaisse Pro',
+    shop_phone: '',
+    shop_address: 'Antananarivo, Madagascar',
+    currency: 'Ar',
+    yuan_rate: 650,
+    receipt_footer: 'Merci pour votre achat!',
+    dark: true,
+    stock_alert: true
+  },
+  cart: [],
+  ui: { histTab: 'all', compteTab: 'Caisse', achatsTab: 'refs', gainsTab: 'all', refFilter: false, refFilterTransport: false }
+});
+
+let S = DEFAULT_STATE();
+
+// ============================================================
+// PERSISTENCE
+// ============================================================
+const STORAGE_KEY = 'macaisse_v2';
+function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch(e){} }
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { const d = JSON.parse(raw); deepMerge(S, d); }
+  } catch(e) {}
+}
+function deepMerge(target, src) {
+  for (const k in src) {
+    if (src[k] && typeof src[k] === 'object' && !Array.isArray(src[k])) {
+      if (!target[k]) target[k] = {};
+      deepMerge(target[k], src[k]);
+    } else { target[k] = src[k]; }
+  }
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+const fmt = n => Number(n||0).toLocaleString('fr-FR') + ' ' + S.settings.currency;
+const fmtY = n => '¥' + Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtDt = ts => new Date(ts).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const fmtD = ts => new Date(ts).toLocaleDateString('fr-FR',{day:'2-digit',month:'short'});
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const todayStr = () => new Date().toISOString().split('T')[0];
+const monthStr = () => new Date().toISOString().slice(0,7);
+
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = (type==='success'?'✓ ':type==='warn'?'⚠ ':'✗ ') + msg;
+  t.className = 'show ' + type;
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.className='', 2500);
+}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+const CAISSE_CLS  = { Caisse:'c-caisse', Mvola:'c-mvola', 'Orange Money':'c-orange', Alipay:'c-alipay' };
+const CAISSE_EMO  = { Caisse:'💵', Mvola:'📱', 'Orange Money':'🟠', Alipay:'🔵' };
+const CAISSE_COL  = { Caisse:'var(--caisse-color)', Mvola:'var(--mvola)', 'Orange Money':'var(--orange-money)', Alipay:'var(--alipay)' };
+const emo = c => CAISSE_EMO[c]||'💰';
+const ccls = c => CAISSE_CLS[c]||'c-caisse';
+const ccol = c => CAISSE_COL[c]||'var(--accent)';
+
+// Get all categories from products and refs
+function getAllCategories() {
+  const cats = new Set();
+  S.products.forEach(p => p.category && cats.add(p.category));
+  S.refs.forEach(r => r.category && cats.add(r.category));
+  return [...cats];
+}
+
+function populateCatDatalist() {
+  const cats = getAllCategories();
+  ['p-cat-datalist','ref-cat-datalist'].forEach(id => {
+    const dl = document.getElementById(id);
+    if (dl) dl.innerHTML = cats.map(c=>`<option value="${c}">`).join('');
+  });
+}
+
+// ============================================================
+// THEME
+// ============================================================
+function applyTheme() {
+  document.body.classList.toggle('light', !S.settings.dark);
+  const ti = document.getElementById('theme-icon');
+  ti.innerHTML = S.settings.dark
+    ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+    : '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  const td = document.getElementById('toggle-dark');
+  if (td) td.className = 'toggle' + (S.settings.dark?' on':'');
+}
+function toggleTheme() { S.settings.dark = !S.settings.dark; applyTheme(); save(); }
+function toggleSetting(k, el) { S.settings[k] = !S.settings[k]; el.className='toggle'+(S.settings[k]?' on':''); save(); }
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function navigate(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if (btn) btn.classList.add('active');
+  const render = {
+    dashboard: renderDashboard,
+    caisse: renderProducts,
+    achats: renderAchats,
+    gains: renderGains,
+    history: renderHistory,
+    receipt: renderReceiptPage,
+    compte: () => { renderCompteBalances(); renderCompteHist(); }
+  };
+  if (render[page]) render[page]();
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  // Balances
+  const bg = document.getElementById('dash-balances');
+  bg.innerHTML = ['Caisse','Mvola','Orange Money','Alipay'].map(c => {
+    const isA = c==='Alipay';
+    return `<div class="dash-card ${ccls(c)}" style="cursor:pointer;" onclick="navigate('compte',null)">
+      <div class="lbl">${emo(c)} ${c}</div>
+      <div class="val" style="color:${ccol(c)};font-size:15px;">${fmt(S.balances[c]||0)}</div>
+      ${isA?`<div style="font-size:10px;font-family:var(--mono);color:var(--alipay);">${fmtY(S.alipay_yuan)}</div>`:''}
+    </div>`;
+  }).join('');
+
+  const today = todayStr(), month = monthStr();
+  const todayTx = S.transactions.filter(t => new Date(t.ts).toISOString().split('T')[0]===today);
+  const tSales = todayTx.filter(t=>t.type==='sale').reduce((s,t)=>s+t.amount,0);
+  const tSalesN = todayTx.filter(t=>t.type==='sale').length;
+  const tExp = todayTx.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+  const tExpN = todayTx.filter(t=>t.type==='expense').length;
+  const tCosts = [...S.costs,...S.transports].filter(x=>new Date(x.ts).toISOString().split('T')[0]===today).reduce((s,x)=>s+(x.totalAr||x.total||0),0);
+  const tCostsN = [...S.costs,...S.transports].filter(x=>new Date(x.ts).toISOString().split('T')[0]===today).length;
+  const tGains = S.gains.filter(g=>new Date(g.ts).toISOString().split('T')[0]===today).reduce((s,g)=>s+g.amount,0);
+  const tGainsN = S.gains.filter(g=>new Date(g.ts).toISOString().split('T')[0]===today).length;
+  const profit = tSales + tGains - tExp - tCosts;
+
+  set('d-sales', fmt(tSales)); set('d-sales-n', tSalesN+' tx');
+  set('d-costs', fmt(tCosts)); set('d-costs-n', tCostsN+' entrée(s)');
+  set('d-gains', fmt(tGains)); set('d-gains-n', tGainsN+' entrée(s)');
+  set('d-exp', fmt(tExp)); set('d-exp-n', tExpN+' tx');
+  const dp = document.getElementById('d-profit');
+  dp.textContent = fmt(profit);
+  dp.className = 'val ' + (profit>=0?'amount-pos':'amount-neg');
+
+  // 7-day chart
+  const days = [];
+  for (let i=6;i>=0;i--) { const d=new Date(); d.setDate(d.getDate()-i); days.push(d.toISOString().split('T')[0]); }
+  const sales7 = days.map(ds => S.transactions.filter(t=>t.type==='sale'&&new Date(t.ts).toISOString().split('T')[0]===ds).reduce((s,t)=>s+t.amount,0));
+  const maxS = Math.max(...sales7, 1);
+  const colors = ['#6c63ff','#7c73ff','#8c83ff','#9c93ff','#ac98ff','#bc9dff','#cc99ff'];
+  document.getElementById('chart-bars').innerHTML = sales7.map((v,i)=>`<div class="chart-bar" style="flex:1;height:${Math.max(3,(v/maxS)*70)}px;background:${colors[i]||'var(--accent)'};" title="${fmt(v)}"></div>`).join('');
+  document.getElementById('chart-lbls').innerHTML = days.map(ds=>`<div class="chart-lbl">${new Date(ds).toLocaleDateString('fr-FR',{weekday:'short'})}</div>`).join('');
+
+  // Month totals
+  const mTx = S.transactions.filter(t=>new Date(t.ts).toISOString().slice(0,7)===month);
+  const mSales = mTx.filter(t=>t.type==='sale').reduce((s,t)=>s+t.amount,0);
+  const mExp = mTx.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+  const mCosts = [...S.costs,...S.transports].filter(x=>new Date(x.ts).toISOString().slice(0,7)===month).reduce((s,x)=>s+(x.totalAr||x.total||0),0);
+  const mGains = S.gains.filter(g=>new Date(g.ts).toISOString().slice(0,7)===month).reduce((s,g)=>s+g.amount,0);
+  const mProfit = mSales + mGains - mExp - mCosts;
+  set('m-sales', fmt(mSales)); set('m-costs', fmt(mCosts));
+  const mp = document.getElementById('m-profit');
+  mp.textContent = fmt(mProfit); mp.className = 'val '+(mProfit>=0?'amount-pos':'amount-neg');
+  set('m-count', mTx.length);
+
+  // Catégories rentabilité
+  const catData = {};
+  S.transactions.filter(t=>t.type==='sale'&&t.items).forEach(t => {
+    t.items.forEach(item => {
+      const cat = item.category||'Sans catégorie';
+      if (!catData[cat]) catData[cat] = { revenue:0, cost:0, qty:0 };
+      catData[cat].revenue += item.price * item.qty;
+      catData[cat].qty += item.qty;
+      // Associate cost from ref if available
+      if (item.refId) {
+        const refCosts = [...S.costs,...S.transports].filter(x=>x.refId===item.refId);
+        const totalRefCost = refCosts.reduce((s,x)=>s+(x.totalAr||x.total||0),0);
+        const refQty = (S.refs.find(r=>r.id===item.refId)||{}).qty || 1;
+        catData[cat].cost += (totalRefCost / refQty) * item.qty;
+      }
+    });
+  });
+  const cats = Object.entries(catData).sort((a,b)=>b[1].revenue-a[1].revenue);
+  const maxRev = Math.max(...cats.map(([,d])=>d.revenue),1);
+  const dc = document.getElementById('dash-categories');
+  if (!cats.length) { dc.innerHTML='<div class="empty"><p>Aucune vente par catégorie</p></div>'; }
+  else {
+    dc.innerHTML = cats.map(([cat, d]) => {
+      const margin = d.revenue > 0 ? ((d.revenue - d.cost)/d.revenue*100).toFixed(0) : '—';
+      const pct = Math.round((d.revenue/maxRev)*100);
+      return `<div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:13px;font-weight:600;">${cat}</span>
+          <div style="text-align:right;">
+            <span class="amount" style="font-size:13px;">${fmt(d.revenue)}</span>
+            <span class="badge badge-green" style="margin-left:4px;">${margin}% marge</span>
+          </div>
+        </div>
+        <div class="rentab-bar"><div class="rentab-fill" style="width:${pct}%;background:${pct>66?'var(--green)':pct>33?'var(--yellow)':'var(--red)'};"></div></div>
+        <div style="font-size:10px;color:var(--text3);margin-top:2px;">${d.qty} vendu(s) · Coût estimé: ${fmt(d.cost)}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Top products
+  const prodData = {};
+  S.transactions.filter(t=>t.type==='sale'&&t.items).forEach(t => {
+    t.items.forEach(i => {
+      if (!prodData[i.name]) prodData[i.name] = { rev:0, qty:0, emoji:i.emoji||'🛒' };
+      prodData[i.name].rev += i.price*i.qty; prodData[i.name].qty += i.qty;
+    });
+  });
+  const topP = Object.entries(prodData).sort((a,b)=>b[1].rev-a[1].rev).slice(0,5);
+  const tp = document.getElementById('dash-top-products');
+  if (!topP.length) { tp.innerHTML='<div class="empty"><p>Aucune vente</p></div>'; }
+  else tp.innerHTML = topP.map(([name,d],i)=>`
+    <div class="stat-row">
+      <span>${['🥇','🥈','🥉','4️⃣','5️⃣'][i]} ${d.emoji} ${name}</span>
+      <div style="text-align:right;">
+        <div class="amount" style="font-size:12px;font-weight:700;">${fmt(d.rev)}</div>
+        <div style="font-size:10px;color:var(--text3);">${d.qty} vendus</div>
+      </div>
+    </div>`).join('');
+}
+
+function set(id, val) { const e=document.getElementById(id); if(e) e.textContent=val; }
+
+// ============================================================
+// PRODUCTS & CART
+// ============================================================
+let _activeCat = 'all';
+function renderProducts(q='', cat='') {
+  if (cat) _activeCat = cat;
+  const search = document.getElementById('product-search');
+  const qv = q || (search ? search.value : '');
+  let prods = S.products.filter(p => {
+    const match = p.name.toLowerCase().includes(qv.toLowerCase()) || (p.category||'').toLowerCase().includes(qv.toLowerCase());
+    return match && (_activeCat==='all' || (p.category||'')=== _activeCat);
+  });
+  // Category bar
+  const cats = ['all', ...new Set(S.products.map(p=>p.category).filter(Boolean))];
+  document.getElementById('sale-cat-bar').innerHTML = cats.map(c=>`
+    <button class="btn btn-sm ${c===_activeCat?'btn-primary':'btn-ghost'}" onclick="renderProducts('','${c}')">${c==='all'?'Tout':c}</button>`).join('');
+
+  const grid = document.getElementById('product-grid');
+  if (!prods.length) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1;"><p>Aucun produit.<br>Appuyez sur + pour en ajouter.</p></div>`;
+  } else {
+    grid.innerHTML = prods.map(p => {
+      const ref = p.refId ? S.refs.find(r=>r.id===p.refId) : null;
+      return `<div class="p-card" onclick="addToCart('${p.id}')">
+        ${ref?`<div class="ref-badge">${ref.code}</div>`:''}
+        <div style="font-size:22px;">${p.emoji||'🛒'}</div>
+        <div class="pn">${p.name}</div>
+        <div class="pp">${fmt(p.price)}</div>
+        <div class="pc">${p.category||'—'}${p.stock>0?` · ${p.stock} en stock`:''}</div>
+      </div>`;
+    }).join('');
+  }
+  renderCartUI();
+}
+function filterProducts() { renderProducts(); }
+
+function openAddProduct(id) {
+  populateCatDatalist();
+  // Populate ref selector
+  const sel = document.getElementById('p-ref');
+  sel.innerHTML = '<option value="">— Aucune référence —</option>' + S.refs.map(r=>`<option value="${r.id}">${r.code} — ${r.name}</option>`).join('');
+  if (id) {
+    const p = S.products.find(x=>x.id===id);
+    if (!p) return;
+    document.getElementById('edit-product-id').value = id;
+    document.getElementById('product-modal-title').textContent = '✏️ Modifier Produit';
+    document.getElementById('p-name').value = p.name;
+    document.getElementById('p-price').value = p.price;
+    document.getElementById('p-cat').value = p.category||'';
+    document.getElementById('p-ref').value = p.refId||'';
+    document.getElementById('p-stock').value = p.stock||0;
+    document.getElementById('p-emoji').value = p.emoji||'🛒';
+  } else {
+    document.getElementById('edit-product-id').value = '';
+    document.getElementById('product-modal-title').textContent = '➕ Nouveau Produit';
+    ['p-name','p-cat','p-stock'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('p-price').value='';
+    document.getElementById('p-ref').value='';
+    document.getElementById('p-emoji').value='🛒';
+  }
+  openModal('modal-product');
+}
+function saveProduct() {
+  const name = document.getElementById('p-name').value.trim();
+  const price = parseFloat(document.getElementById('p-price').value)||0;
+  if (!name || !price) { toast('Nom et prix requis', 'error'); return; }
+  const id = document.getElementById('edit-product-id').value;
+  const p = {
+    id: id||uid(), name, price,
+    category: document.getElementById('p-cat').value.trim(),
+    refId: document.getElementById('p-ref').value || null,
+    stock: parseInt(document.getElementById('p-stock').value)||0,
+    emoji: document.getElementById('p-emoji').value||'🛒',
+    updatedAt: Date.now()
+  };
+  if (id) { const idx=S.products.findIndex(x=>x.id===id); if(idx>=0) S.products[idx]={...S.products[idx],...p}; }
+  else { p.createdAt=Date.now(); S.products.unshift(p); }
+  save(); closeModal('modal-product'); renderProducts(); toast(id?'Produit modifié':'Produit ajouté ✓');
+}
+
+function addToCart(pid) {
+  const p = S.products.find(x=>x.id===pid);
+  if (!p) return;
+  if (p.stock>0) { const inCart=(S.cart.find(i=>i.id===pid)||{}).qty||0; if(inCart>=p.stock){toast('Stock insuffisant','error');return;} }
+  const ex = S.cart.find(i=>i.id===pid);
+  if (ex) ex.qty++;
+  else S.cart.push({ id:pid, name:p.name, price:p.price, qty:1, emoji:p.emoji||'🛒', category:p.category||'', refId:p.refId||null });
+  renderCartUI();
+  toast(`${p.emoji||'🛒'} Ajouté`);
+}
+function renderCartUI() {
+  const sec = document.getElementById('cart-section');
+  if (!S.cart.length) { sec.style.display='none'; return; }
+  sec.style.display='block';
+  document.getElementById('cart-items').innerHTML = S.cart.map(item=>`
+    <div class="cart-item">
+      <div style="font-size:18px;">${item.emoji}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:12px;font-weight:700;">${item.name}</div>
+        <div style="font-size:10px;color:var(--text3);">${fmt(item.price)} × ${item.qty} = ${fmt(item.price*item.qty)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;">
+        <button class="qty-btn" onclick="chQty('${item.id}',-1)">−</button>
+        <span style="font-family:var(--mono);font-weight:700;min-width:20px;text-align:center;">${item.qty}</span>
+        <button class="qty-btn" onclick="chQty('${item.id}',1)">+</button>
+      </div>
+    </div>`).join('');
+  updateCartTotal();
+}
+function chQty(id, d) {
+  const idx = S.cart.findIndex(i=>i.id===id);
+  if (idx<0) return;
+  S.cart[idx].qty += d;
+  if (S.cart[idx].qty<=0) S.cart.splice(idx,1);
+  renderCartUI();
+}
+function updateCartTotal() {
+  const sub = S.cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const disc = parseFloat(document.getElementById('disc-pct').value)||0;
+  const total = sub*(1-disc/100);
+  document.getElementById('cart-sub').textContent = fmt(sub);
+  document.getElementById('cart-total').textContent = fmt(total);
+  const dr = document.getElementById('disc-row');
+  if (disc>0) { dr.style.display='flex'; document.getElementById('cart-disc-disp').textContent='−'+fmt(sub*disc/100); }
+  else dr.style.display='none';
+}
+function clearCart() { S.cart=[]; document.getElementById('disc-pct').value=''; renderCartUI(); }
+
+function openCheckout() {
+  if (!S.cart.length) { toast('Panier vide','error'); return; }
+  const sub = S.cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const disc = parseFloat(document.getElementById('disc-pct').value)||0;
+  const total = sub*(1-disc/100);
+  const caisse = document.getElementById('payment-caisse').value;
+  document.getElementById('checkout-summary').innerHTML = `
+    <div class="card" style="background:var(--surface2);">
+      ${S.cart.map(i=>`<div class="stat-row"><span style="font-size:13px;">${i.emoji} ${i.name} ×${i.qty}</span><span class="amount">${fmt(i.price*i.qty)}</span></div>`).join('')}
+      ${disc>0?`<div class="stat-row"><span style="color:var(--red);font-size:12px;">Remise ${disc}%</span><span class="amount amount-neg">−${fmt(sub*disc/100)}</span></div>`:''}
+      <div class="stat-row" style="border-top:1px solid var(--border);padding-top:6px;"><span style="font-weight:700;">TOTAL</span><span class="amount" style="font-size:17px;font-weight:700;">${fmt(total)}</span></div>
+      <div style="margin-top:5px;"><span class="badge badge-blue">${emo(caisse)} ${caisse}</span></div>
+    </div>`;
+  document.getElementById('amt-received').value='';
+  document.getElementById('change-disp').style.display='none';
+  openModal('modal-checkout');
+}
+function calcChange() {
+  const sub = S.cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const disc = parseFloat(document.getElementById('disc-pct').value)||0;
+  const total = sub*(1-disc/100);
+  const recv = parseFloat(document.getElementById('amt-received').value)||0;
+  const cd = document.getElementById('change-disp');
+  if (recv>=total) { cd.style.display='block'; document.getElementById('change-amt').textContent=(recv-total).toLocaleString('fr-FR'); }
+  else cd.style.display='none';
+}
+function completeSale() {
+  const sub = S.cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const disc = parseFloat(document.getElementById('disc-pct').value)||0;
+  const total = sub*(1-disc/100);
+  const caisse = document.getElementById('payment-caisse').value;
+  const note = document.getElementById('sale-note').value;
+  // Update stock
+  S.cart.forEach(item => { const p=S.products.find(x=>x.id===item.id); if(p&&p.stock>0) p.stock=Math.max(0,p.stock-item.qty); });
+  const tx = { id:uid(), type:'sale', caisse, amount:total, subtotal:sub, discount:disc, items:[...S.cart], note, ts:Date.now() };
+  S.transactions.unshift(tx);
+  S.balances[caisse] = (S.balances[caisse]||0) + total;
+  const rcHtml = buildReceiptHTML(tx, '');
+  S.receipts.unshift({ id:uid(), txId:tx.id, html:rcHtml, ts:Date.now(), caisse, total, client:'' });
+  S._lastReceipt = rcHtml;
+  clearCart();
+  save();
+  closeModal('modal-checkout');
+  toast('Vente validée! ✓');
+  navigate('receipt', null);
+}
+
+// ============================================================
+// REFS (Références d'achat)
+// ============================================================
+function setAchatsTab(tab, btn) {
+  S.ui.achatsTab = tab;
+  document.querySelectorAll('#achats-tabs .tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['refs','costs','transport'].forEach(t => {
+    const el = document.getElementById('achats-tab-'+t);
+    if (el) el.style.display = t===tab?'block':'none';
+  });
+  if (tab==='refs') renderRefs();
+  else if (tab==='costs') renderCosts();
+  else if (tab==='transport') renderTransports();
+}
+function renderAchats() {
+  const tab = S.ui.achatsTab||'refs';
+  const btn = document.querySelector(`#achats-tabs .tab[onclick*="'${tab}'"]`);
+  setAchatsTab(tab, btn || document.querySelector('#achats-tabs .tab'));
+}
+
+function renderRefs() {
+  const q = (document.getElementById('ref-search')||{}).value||'';
+  const list = document.getElementById('refs-list');
+  let refs = S.refs.filter(r => r.code.toLowerCase().includes(q.toLowerCase()) || r.name.toLowerCase().includes(q.toLowerCase()));
+  if (!refs.length) { list.innerHTML=`<div class="empty"><p>Aucune référence.<br>Créez-en une pour regrouper vos achats.</p></div>`; return; }
+  list.innerHTML = refs.map(r => {
+    const costs = S.costs.filter(c=>c.refId===r.id);
+    const transports = S.transports.filter(t=>t.refId===r.id);
+    const totalCost = costs.reduce((s,c)=>s+(c.totalAr||0),0);
+    const totalTransport = transports.reduce((s,t)=>s+(t.total||0),0);
+    const totalAll = totalCost + totalTransport;
+    const status = totalCost>0&&totalTransport>0?'complete':totalCost>0||totalTransport>0?'partial':'pending';
+    const statusLabel = {complete:'Complet',partial:'Partiel',pending:'En attente'}[status];
+    return `<div class="card ani" onclick="showRefDetail('${r.id}')">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;">
+        <div>
+          <div class="ref-chip"># ${r.code}</div>
+          <div style="font-size:13px;font-weight:700;margin-top:5px;">${r.name}</div>
+          ${r.category?`<div style="font-size:10px;color:var(--text3);margin-top:2px;">📂 ${r.category}</div>`:''}
+        </div>
+        <span class="status-chip status-${status}">${statusLabel}</span>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:6px;">
+        <div style="flex:1;background:var(--surface2);border-radius:6px;padding:6px 8px;">
+          <div style="font-size:9px;color:var(--text3);font-weight:700;text-transform:uppercase;">Coût achat</div>
+          <div style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--blue);">${fmt(totalCost)}</div>
+        </div>
+        <div style="flex:1;background:var(--surface2);border-radius:6px;padding:6px 8px;">
+          <div style="font-size:9px;color:var(--text3);font-weight:700;text-transform:uppercase;">Transport</div>
+          <div style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--orange);">${fmt(totalTransport)}</div>
+        </div>
+        <div style="flex:1;background:var(--surface2);border-radius:6px;padding:6px 8px;">
+          <div style="font-size:9px;color:var(--text3);font-weight:700;text-transform:uppercase;">Total Coût</div>
+          <div style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--red);">${fmt(totalAll)}</div>
+        </div>
+      </div>
+      ${r.qty?`<div style="font-size:10px;color:var(--text3);margin-top:5px;">Qté: ${r.qty} · Coût/unité: ${fmt(r.qty?totalAll/r.qty:0)}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function openAddRef(id) {
+  populateCatDatalist();
+  if (id) {
+    const r = S.refs.find(x=>x.id===id);
+    if (!r) return;
+    document.getElementById('edit-ref-id').value = id;
+    document.getElementById('ref-modal-title').textContent = '✏️ Modifier Référence';
+    document.getElementById('ref-code').value = r.code;
+    document.getElementById('ref-name').value = r.name;
+    document.getElementById('ref-cat').value = r.category||'';
+    document.getElementById('ref-qty').value = r.qty||'';
+    document.getElementById('ref-note').value = r.note||'';
+  } else {
+    document.getElementById('edit-ref-id').value = '';
+    document.getElementById('ref-modal-title').textContent = '📦 Nouvelle Référence';
+    ['ref-code','ref-name','ref-cat','ref-qty','ref-note'].forEach(i=>document.getElementById(i).value='');
+  }
+  openModal('modal-ref');
+}
+function saveRef() {
+  const code = document.getElementById('ref-code').value.trim();
+  const name = document.getElementById('ref-name').value.trim();
+  if (!code||!name) { toast('Code et désignation requis','error'); return; }
+  const id = document.getElementById('edit-ref-id').value;
+  const r = { id:id||uid(), code, name, category:document.getElementById('ref-cat').value.trim(), qty:parseInt(document.getElementById('ref-qty').value)||0, note:document.getElementById('ref-note').value, ts:Date.now() };
+  if (id) { const idx=S.refs.findIndex(x=>x.id===id); if(idx>=0) S.refs[idx]={...S.refs[idx],...r}; }
+  else S.refs.unshift(r);
+  save(); closeModal('modal-ref'); renderRefs(); toast('Référence sauvegardée ✓');
+}
+
+function showRefDetail(id) {
+  const r = S.refs.find(x=>x.id===id);
+  if (!r) return;
+  const costs = S.costs.filter(c=>c.refId===id);
+  const transports = S.transports.filter(t=>t.refId===id);
+  const totalCost = costs.reduce((s,c)=>s+(c.totalAr||0),0);
+  const totalTP = transports.reduce((s,t)=>s+(t.total||0),0);
+  const grandTotal = totalCost + totalTP;
+  const costPerUnit = r.qty > 0 ? grandTotal/r.qty : 0;
+  // Find linked products
+  const linkedProds = S.products.filter(p=>p.refId===id);
+  document.getElementById('ref-detail-content').innerHTML = `
+    <div class="ref-chip" style="margin-bottom:8px;"># ${r.code}</div>
+    <div style="font-size:15px;font-weight:700;margin-bottom:4px;">${r.name}</div>
+    ${r.category?`<span class="badge badge-purple">📂 ${r.category}</span>`:''}
+    ${r.note?`<div style="font-size:11px;color:var(--text3);margin-top:5px;">${r.note}</div>`:''}
+    <div style="margin-top:12px;">
+      <div class="card-title">Coûts Enregistrés</div>
+      ${costs.length?costs.map(c=>`<div class="stat-row"><span style="font-size:12px;">${fmtD(c.ts)} · ${emo(c.caisse)} ${fmtY(c.priceYuan*c.qty)} ×${c.qty}</span><span class="amount amount-neg">${fmt(c.totalAr)}</span></div>`).join(''):'<div style="font-size:12px;color:var(--text3);">Aucun coût enregistré</div>'}
+      <div class="card-title" style="margin-top:8px;">Frais Transport</div>
+      ${transports.length?transports.map(t=>`<div class="stat-row"><span style="font-size:12px;">${fmtD(t.ts)} · ${t.weight}kg × ${fmt(t.priceKg)}/kg</span><span class="amount amount-neg">${fmt(t.total)}</span></div>`).join(''):'<div style="font-size:12px;color:var(--text3);">Aucun transport enregistré</div>'}
+      <div style="margin-top:10px;padding:10px;background:var(--surface2);border-radius:8px;">
+        <div class="stat-row"><span>Total coût achat</span><span class="amount amount-neg">${fmt(totalCost)}</span></div>
+        <div class="stat-row"><span>Total transport</span><span class="amount" style="color:var(--orange);">${fmt(totalTP)}</span></div>
+        <div class="stat-row" style="border-top:1px solid var(--border);padding-top:6px;"><span style="font-weight:700;">Total Revient</span><span class="amount amount-neg" style="font-size:15px;font-weight:700;">${fmt(grandTotal)}</span></div>
+        ${r.qty?`<div class="stat-row"><span style="color:var(--text2);">Coût/unité (${r.qty} pcs)</span><span class="amount" style="color:var(--yellow);">${fmt(costPerUnit)}</span></div>`:''}
+      </div>
+      ${linkedProds.length?`<div class="card-title" style="margin-top:8px;">Produits liés</div>${linkedProds.map(p=>`<div class="stat-row"><span>${p.emoji||'🛒'} ${p.name}</span><span class="amount">${fmt(p.price)}</span></div>`).join('')}`:''}
+    </div>`;
+  document.getElementById('ref-edit-btn').onclick = () => { closeModal('modal-ref-detail'); openAddRef(id); };
+  document.getElementById('ref-delete-btn').onclick = () => {
+    if (confirm('Supprimer cette référence et tous ses coûts/transports liés?')) {
+      S.refs = S.refs.filter(x=>x.id!==id);
+      S.costs = S.costs.filter(x=>x.refId!==id);
+      S.transports = S.transports.filter(x=>x.refId!==id);
+      save(); closeModal('modal-ref-detail'); renderRefs(); toast('Référence supprimée');
+    }
+  };
+  openModal('modal-ref-detail');
+}
+
+// ============================================================
+// COSTS
+// ============================================================
+function populateRefSelects() {
+  ['cost-ref-id','tp-ref-id','cost-ref-filter-sel','transport-ref-filter-sel'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const hasAll = id.includes('filter');
+    el.innerHTML = (hasAll?'<option value="">— Toutes —</option>':'<option value="">— Sélectionner —</option>') + S.refs.map(r=>`<option value="${r.id}">${r.code} — ${r.name}</option>`).join('');
+  });
+}
+
+function openAddCost(refId) {
+  populateRefSelects();
+  const rate = S.settings.yuan_rate||650;
+  document.getElementById('cost-rate-disp').textContent = `1¥ = ${rate.toLocaleString('fr-FR')} Ar`;
+  document.getElementById('cost-ref-id').value = refId||'';
+  document.getElementById('cost-price-yuan').value='';
+  document.getElementById('cost-qty').value='1';
+  document.getElementById('cost-note').value='';
+  document.getElementById('cost-sub-disp').textContent='0 Ar';
+  document.getElementById('cost-total-disp').textContent='0 Ar';
+  document.getElementById('cost-date').value = todayStr();
+  updateCostRefInfo();
+  calcCostTotal();
+  openModal('modal-cost');
+}
+function updateCostRefInfo() {
+  const refId = document.getElementById('cost-ref-id').value;
+  const info = document.getElementById('cost-ref-info');
+  if (!refId) { info.style.display='none'; return; }
+  const r = S.refs.find(x=>x.id===refId);
+  if (!r) return;
+  const prev = S.costs.filter(c=>c.refId===refId).reduce((s,c)=>s+(c.totalAr||0),0);
+  info.style.display='block';
+  info.innerHTML = `<span style="font-size:11px;color:var(--blue);">📦 ${r.name} (${r.qty||'?'} pcs) · Coûts précédents: ${fmt(prev)}</span>`;
+}
+function calcCostTotal() {
+  const rate = S.settings.yuan_rate||650;
+  const py = parseFloat(document.getElementById('cost-price-yuan').value)||0;
+  const qty = parseFloat(document.getElementById('cost-qty').value)||1;
+  const sub = py*qty*rate;
+  document.getElementById('cost-sub-disp').textContent = fmt(sub) + ` (${fmtY(py*qty)})`;
+  document.getElementById('cost-total-disp').textContent = fmt(sub);
+}
+function saveCost() {
+  const refId = document.getElementById('cost-ref-id').value;
+  if (!refId) { toast('Sélectionnez une référence','error'); return; }
+  const rate = S.settings.yuan_rate||650;
+  const py = parseFloat(document.getElementById('cost-price-yuan').value)||0;
+  const qty = parseFloat(document.getElementById('cost-qty').value)||1;
+  if (!py) { toast('Prix Yuan requis','error'); return; }
+  const totalAr = py*qty*rate;
+  const caisse = document.getElementById('cost-caisse').value;
+  const dateStr = document.getElementById('cost-date').value;
+  const cost = { id:uid(), refId, priceYuan:py, qty, rate, totalAr, caisse, note:document.getElementById('cost-note').value, ts: dateStr ? new Date(dateStr).getTime() : Date.now() };
+  S.costs.unshift(cost);
+  S.balances[caisse] = (S.balances[caisse]||0) - totalAr;
+  if (caisse==='Alipay') S.alipay_yuan = (S.alipay_yuan||0) - py*qty;
+  S.transactions.unshift({ id:uid(), type:'expense', caisse, amount:totalAr, note:`Achat REF ${(S.refs.find(r=>r.id===refId)||{}).code||''}`, ts:cost.ts });
+  save(); closeModal('modal-cost'); renderCosts(); renderDashboard(); toast(`Coût enregistré — ${fmt(totalAr)}`);
+}
+
+function renderCosts() {
+  populateRefSelects();
+  const filter = (document.getElementById('cost-ref-filter-sel')||{}).value||'';
+  let costs = filter ? S.costs.filter(c=>c.refId===filter) : S.costs;
+  const list = document.getElementById('costs-list');
+  if (!costs.length) { list.innerHTML=`<div class="empty"><p>Aucun coût enregistré</p></div>`; return; }
+  list.innerHTML = costs.map(c => {
+    const r = S.refs.find(x=>x.id===c.refId);
+    return `<div class="tx-item ani">
+      <div class="tx-icon" style="background:var(--blue-soft);">💰</div>
+      <div class="tx-info">
+        <div class="nm">${r?r.name:'?'} <span class="ref-chip">${r?r.code:''}</span></div>
+        <div class="mt">${fmtDt(c.ts)} · ${emo(c.caisse)} · ${fmtY(c.priceYuan)} ×${c.qty}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="tx-amt amount-neg">−${fmt(c.totalAr)}</div>
+        <button class="btn btn-xs btn-danger" style="margin-top:3px;" onclick="deleteCost('${c.id}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function deleteCost(id) {
+  const c = S.costs.find(x=>x.id===id);
+  if (!c||!confirm('Supprimer ce coût?')) return;
+  S.balances[c.caisse] = (S.balances[c.caisse]||0) + c.totalAr;
+  if (c.caisse==='Alipay') S.alipay_yuan=(S.alipay_yuan||0)+c.priceYuan*c.qty;
+  S.costs = S.costs.filter(x=>x.id!==id);
+  save(); renderCosts(); renderDashboard(); toast('Supprimé');
+}
+function toggleRefFilter() {
+  const el = document.getElementById('costs-ref-filter');
+  el.style.display = el.style.display==='none'?'block':'none';
+}
+
+// ============================================================
+// TRANSPORT
+// ============================================================
+function openAddTransport(refId) {
+  populateRefSelects();
+  document.getElementById('tp-ref-id').value = refId||'';
+  document.getElementById('tp-weight').value='';
+  document.getElementById('tp-price-kg').value='';
+  document.getElementById('tp-total-disp').textContent='0 Ar';
+  document.getElementById('tp-note').value='';
+  document.getElementById('tp-date').value = todayStr();
+  openModal('modal-transport');
+}
+function calcTransport() {
+  const w = parseFloat(document.getElementById('tp-weight').value)||0;
+  const ppk = parseFloat(document.getElementById('tp-price-kg').value)||0;
+  document.getElementById('tp-total-disp').textContent = fmt(w*ppk);
+}
+function saveTransport() {
+  const refId = document.getElementById('tp-ref-id').value;
+  if (!refId) { toast('Sélectionnez une référence','error'); return; }
+  const weight = parseFloat(document.getElementById('tp-weight').value)||0;
+  const priceKg = parseFloat(document.getElementById('tp-price-kg').value)||0;
+  if (!weight||!priceKg) { toast('Poids et prix/kg requis','error'); return; }
+  const total = weight*priceKg;
+  const caisse = document.getElementById('tp-caisse').value;
+  const dateStr = document.getElementById('tp-date').value;
+  const tp = { id:uid(), refId, weight, priceKg, total, caisse, note:document.getElementById('tp-note').value, ts: dateStr ? new Date(dateStr).getTime() : Date.now() };
+  S.transports.unshift(tp);
+  S.balances[caisse] = (S.balances[caisse]||0) - total;
+  S.transactions.unshift({ id:uid(), type:'expense', caisse, amount:total, note:`Transport REF ${(S.refs.find(r=>r.id===refId)||{}).code||''}`, ts:tp.ts });
+  save(); closeModal('modal-transport'); renderTransports(); renderDashboard(); toast(`Transport enregistré — ${fmt(total)}`);
+}
+function renderTransports() {
+  populateRefSelects();
+  const filter = (document.getElementById('transport-ref-filter-sel')||{}).value||'';
+  let tps = filter ? S.transports.filter(t=>t.refId===filter) : S.transports;
+  const list = document.getElementById('transports-list');
+  if (!tps.length) { list.innerHTML=`<div class="empty"><p>Aucun frais de transport</p></div>`; return; }
+  list.innerHTML = tps.map(t => {
+    const r = S.refs.find(x=>x.id===t.refId);
+    return `<div class="tx-item ani">
+      <div class="tx-icon" style="background:var(--orange-soft);">🚢</div>
+      <div class="tx-info">
+        <div class="nm">${r?r.name:'?'} <span class="ref-chip">${r?r.code:''}</span></div>
+        <div class="mt">${fmtDt(t.ts)} · ${t.weight}kg × ${fmt(t.priceKg)}/kg${t.note?' · '+t.note:''}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="tx-amt amount-neg">−${fmt(t.total)}</div>
+        <button class="btn btn-xs btn-danger" style="margin-top:3px;" onclick="deleteTransport('${t.id}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function deleteTransport(id) {
+  const t = S.transports.find(x=>x.id===id);
+  if (!t||!confirm('Supprimer ce transport?')) return;
+  S.balances[t.caisse]=(S.balances[t.caisse]||0)+t.total;
+  S.transports=S.transports.filter(x=>x.id!==id);
+  save(); renderTransports(); renderDashboard(); toast('Supprimé');
+}
+function toggleRefFilterTransport() {
+  const el = document.getElementById('transport-ref-filter');
+  el.style.display = el.style.display==='none'?'block':'none';
+}
+
+// ============================================================
+// GAINS
+// ============================================================
+function openAddGain(type) {
+  const titles = { livraison:'🚚 Frais de Livraison', acompte:'💰 Acompte Reçu', autre:'➕ Autre Gain' };
+  document.getElementById('gain-modal-title').textContent = titles[type]||'Gain';
+  document.getElementById('gain-type').value = type;
+  document.getElementById('gain-desc').value='';
+  document.getElementById('gain-amount').value='';
+  document.getElementById('gain-client').value='';
+  document.getElementById('gain-weight').value='';
+  document.getElementById('gain-prixkg').value='';
+  document.getElementById('gain-livraison-extra').style.display = type==='livraison'?'block':'none';
+  openModal('modal-gain');
+}
+function calcGainLiv() {
+  const w=parseFloat(document.getElementById('gain-weight').value)||0;
+  const ppk=parseFloat(document.getElementById('gain-prixkg').value)||0;
+  if(w>0&&ppk>0) document.getElementById('gain-amount').value=(w*ppk).toFixed(0);
+}
+function saveGain() {
+  const type=document.getElementById('gain-type').value;
+  const desc=document.getElementById('gain-desc').value.trim();
+  const amount=parseFloat(document.getElementById('gain-amount').value)||0;
+  const caisse=document.getElementById('gain-caisse').value;
+  if(!desc){toast('Description requise','error');return;}
+  if(!amount){toast('Montant requis','error');return;}
+  const g={id:uid(),type,desc,amount,caisse,client:document.getElementById('gain-client').value,weight:parseFloat(document.getElementById('gain-weight').value)||0,prixkg:parseFloat(document.getElementById('gain-prixkg').value)||0,ts:Date.now()};
+  S.gains.unshift(g);
+  S.balances[caisse]=(S.balances[caisse]||0)+amount;
+  S.transactions.unshift({id:uid(),type:'in',caisse,amount,note:`${type}: ${desc}`,ts:Date.now()});
+  save(); closeModal('modal-gain'); renderGains(); renderDashboard(); toast(`Gain enregistré — ${fmt(amount)}`);
+}
+function setGainsTab(tab,btn){
+  S.ui.gainsTab=tab;
+  document.querySelectorAll('#gains-tabs .tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGains();
+}
+function renderGains() {
+  const totalG=S.gains.reduce((s,g)=>s+g.amount,0);
+  const totalLiv=S.gains.filter(g=>g.type==='livraison').reduce((s,g)=>s+g.amount,0);
+  const totalAc=S.gains.filter(g=>g.type==='acompte').reduce((s,g)=>s+g.amount,0);
+  document.getElementById('gains-summary').innerHTML=`
+    <div class="dash-grid">
+      <div class="dash-card dash-wide" style="border-left:3px solid var(--green);">
+        <div class="lbl">Total Gains Extra</div><div class="val amount-pos">${fmt(totalG)}</div>
+      </div>
+      <div class="dash-card"><div class="lbl">🚚 Livraisons</div><div class="val" style="color:var(--blue);font-size:15px;">${fmt(totalLiv)}</div></div>
+      <div class="dash-card"><div class="lbl">💰 Acomptes</div><div class="val" style="color:var(--yellow);font-size:15px;">${fmt(totalAc)}</div></div>
+    </div>`;
+  const tab=S.ui.gainsTab||'all';
+  let gains=tab==='all'?S.gains:S.gains.filter(g=>g.type===tab);
+  const list=document.getElementById('gains-list');
+  if(!gains.length){list.innerHTML=`<div class="empty"><p>Aucun gain</p></div>`;return;}
+  const icons={livraison:'🚚',acompte:'💰',autre:'➕'};
+  list.innerHTML=gains.map(g=>`
+    <div class="tx-item ani">
+      <div class="tx-icon" style="background:var(--green-soft);">${icons[g.type]||'💰'}</div>
+      <div class="tx-info">
+        <div class="nm">${g.desc}${g.client?' — '+g.client:''}</div>
+        <div class="mt">${fmtDt(g.ts)} · ${emo(g.caisse)} ${g.caisse}${g.weight?' · '+g.weight+'kg':''}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="tx-amt amount-pos">+${fmt(g.amount)}</div>
+        <button class="btn btn-xs btn-danger" style="margin-top:3px;" onclick="deleteGain('${g.id}')">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+function deleteGain(id){
+  const g=S.gains.find(x=>x.id===id);
+  if(!g||!confirm('Supprimer?'))return;
+  S.balances[g.caisse]=(S.balances[g.caisse]||0)-g.amount;
+  S.gains=S.gains.filter(x=>x.id!==id);
+  save();renderGains();renderDashboard();toast('Supprimé');
+}
+
+// ============================================================
+// HISTORY
+// ============================================================
+function setHistTab(tab,btn){
+  S.ui.histTab=tab;
+  document.querySelectorAll('#hist-tabs .tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); renderHistory();
+}
+function renderHistory(){
+  const tab=S.ui.histTab||'all';
+  const from=(document.getElementById('hist-from')||{}).value||'';
+  const to=(document.getElementById('hist-to')||{}).value||'';
+  let txs=tab==='all'?S.transactions:S.transactions.filter(t=>t.caisse===tab);
+  if(from) txs=txs.filter(t=>new Date(t.ts)>=new Date(from));
+  if(to) txs=txs.filter(t=>new Date(t.ts)<=new Date(to+'T23:59:59'));
+  const list=document.getElementById('history-list');
+  if(!txs.length){list.innerHTML=`<div class="empty"><p>Aucune transaction</p></div>`;return;}
+  const icons={sale:'💰',expense:'💸',in:'📥',transfer:'🔄'};
+  list.innerHTML=txs.map(tx=>{
+    const isPos=tx.type==='sale'||tx.type==='in';
+    return `<div class="tx-item ani" onclick="showTxDetail('${tx.id}')">
+      <div class="tx-icon" style="background:${isPos?'var(--green-soft)':'var(--red-soft)'};">${icons[tx.type]||'📌'}</div>
+      <div class="tx-info">
+        <div class="nm">${tx.type==='sale'?'Vente':tx.type==='expense'?'Dépense':tx.type==='in'?'Entrée':'Transfert'}${tx.note?' · '+tx.note:''}</div>
+        <div class="mt">${fmtDt(tx.ts)} · ${emo(tx.caisse)} ${tx.caisse}</div>
+      </div>
+      <div class="tx-amt ${isPos?'amount-pos':'amount-neg'}">${isPos?'+':'−'}${fmt(tx.amount)}</div>
+    </div>`;
+  }).join('');
+}
+function showTxDetail(id){
+  const tx=S.transactions.find(t=>t.id===id);
+  if(!tx)return;
+  const isPos=tx.type==='sale'||tx.type==='in';
+  document.getElementById('tx-detail').innerHTML=`
+    <div class="card" style="background:var(--surface2);">
+      <div class="stat-row"><span style="color:var(--text2);">Type</span><span>${tx.type==='sale'?'Vente':tx.type}</span></div>
+      <div class="stat-row"><span style="color:var(--text2);">Caisse</span><span>${emo(tx.caisse)} ${tx.caisse}</span></div>
+      <div class="stat-row"><span style="color:var(--text2);">Montant</span><span class="amount ${isPos?'amount-pos':'amount-neg'}">${fmt(tx.amount)}</span></div>
+      <div class="stat-row"><span style="color:var(--text2);">Date</span><span>${fmtDt(tx.ts)}</span></div>
+      ${tx.note?`<div class="stat-row"><span style="color:var(--text2);">Note</span><span>${tx.note}</span></div>`:''}
+      ${tx.items&&tx.items.length?`<div style="border-top:1px solid var(--border);padding-top:8px;margin-top:4px;">${tx.items.map(i=>`<div class="stat-row"><span style="font-size:12px;">${i.emoji||''} ${i.name} ×${i.qty}</span><span class="amount">${fmt(i.price*i.qty)}</span></div>`).join('')}</div>`:''}
+    </div>`;
+  document.getElementById('tx-print-btn').onclick=()=>{const r=S.receipts.find(r=>r.txId===id);if(r){document.getElementById('print-zone').innerHTML=r.html;window.print();}else toast('Pas de reçu','error');};
+  document.getElementById('tx-del-btn').onclick=()=>{
+    if(!confirm('Supprimer?'))return;
+    if(isPos) S.balances[tx.caisse]=(S.balances[tx.caisse]||0)-tx.amount;
+    else S.balances[tx.caisse]=(S.balances[tx.caisse]||0)+tx.amount;
+    S.transactions=S.transactions.filter(t=>t.id!==id);
+    save();closeModal('modal-tx');renderHistory();toast('Supprimé');
+  };
+  openModal('modal-tx');
+}
+
+// ============================================================
+// COMPTES
+// ============================================================
+function renderCompteBalances(){
+  const total=['Caisse','Mvola','Orange Money','Alipay'].reduce((s,c)=>s+(S.balances[c]||0),0);
+  document.getElementById('compte-balances').innerHTML=`
+    <div class="card" style="background:linear-gradient(135deg,var(--accent),#4f46e5);margin-bottom:8px;">
+      <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,.7);text-transform:uppercase;">Solde Total</div>
+      <div style="font-size:26px;font-weight:700;font-family:var(--mono);color:#fff;margin-top:3px;">${fmt(total)}</div>
+    </div>
+    ${['Caisse','Mvola','Orange Money','Alipay'].map(c=>{
+      const isA=c==='Alipay';
+      return `<div class="card ${ccls(c)}" style="margin-bottom:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <div style="font-size:22px;">${emo(c)}</div>
+            <div>
+              <div style="font-weight:700;">${c}</div>
+              ${isA?`<div style="font-size:10px;color:var(--text3);">Taux: 1¥ = ${(S.settings.yuan_rate||650).toLocaleString('fr-FR')} Ar</div>`:''}
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div class="amount" style="font-size:17px;font-weight:700;color:${ccol(c)};">${fmt(S.balances[c]||0)}</div>
+            ${isA?`<div style="font-size:11px;font-family:var(--mono);color:var(--alipay);">${fmtY(S.alipay_yuan)}</div>`:''}
+          </div>
+        </div>
+      </div>`;
+    }).join('')}`;
+}
+function setCompteTab(tab,btn){
+  S.ui.compteTab=tab;
+  document.querySelectorAll('#compte-tabs .tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); renderCompteHist();
+}
+function renderCompteHist(){
+  const tab=S.ui.compteTab||'Caisse';
+  const txs=S.transactions.filter(t=>t.caisse===tab).slice(0,60);
+  const list=document.getElementById('compte-hist');
+  if(!txs.length){list.innerHTML=`<div class="empty"><p>Aucune transaction pour ${tab}</p></div>`;return;}
+  list.innerHTML=txs.map(t=>{
+    const isPos=t.type==='sale'||t.type==='in';
+    return `<div class="tx-item"><div class="tx-icon" style="background:${isPos?'var(--green-soft)':'var(--red-soft)'};">${isPos?'📥':'📤'}</div>
+    <div class="tx-info"><div class="nm">${t.type==='sale'?'Vente':t.type==='expense'?'Dépense':t.type==='in'?'Entrée':'Transfert'}${t.note?' · '+t.note:''}</div><div class="mt">${fmtDt(t.ts)}</div></div>
+    <div class="tx-amt ${isPos?'amount-pos':'amount-neg'}">${isPos?'+':'−'}${fmt(t.amount)}</div></div>`;
+  }).join('');
+}
+function openFund(type){
+  document.getElementById('fund-type').value=type;
+  document.getElementById('fund-title').textContent=type==='in'?'📥 Entrée de fonds':'📤 Sortie de fonds';
+  document.getElementById('fund-submit-btn').textContent=type==='in'?'Confirmer entrée':'Confirmer sortie';
+  document.getElementById('fund-amount').value=''; document.getElementById('fund-desc').value='';
+  openModal('modal-fund');
+}
+function saveFund(){
+  const type=document.getElementById('fund-type').value;
+  const caisse=document.getElementById('fund-caisse').value;
+  const amount=parseFloat(document.getElementById('fund-amount').value)||0;
+  const desc=document.getElementById('fund-desc').value;
+  if(!amount){toast('Montant requis','error');return;}
+  if(type==='expense'&&amount>(S.balances[caisse]||0)){toast('Solde insuffisant','error');return;}
+  if(type==='in') S.balances[caisse]=(S.balances[caisse]||0)+amount;
+  else S.balances[caisse]=(S.balances[caisse]||0)-amount;
+  S.transactions.unshift({id:uid(),type,caisse,amount,note:desc,ts:Date.now()});
+  save();closeModal('modal-fund');renderCompteBalances();renderCompteHist();renderDashboard();toast(type==='in'?'Entrée enregistrée':'Sortie enregistrée');
+}
+function openTransfer(){openModal('modal-transfer');}
+function saveTransfer(){
+  const from=document.getElementById('tf-from').value;
+  const to=document.getElementById('tf-to').value;
+  const amount=parseFloat(document.getElementById('tf-amount').value)||0;
+  if(!amount){toast('Montant requis','error');return;}
+  if(from===to){toast('Caisses identiques','error');return;}
+  if(amount>(S.balances[from]||0)){toast('Solde insuffisant','error');return;}
+  S.balances[from]-=amount; S.balances[to]=(S.balances[to]||0)+amount;
+  S.transactions.unshift({id:uid(),type:'transfer',caisse:from,to,amount,note:`Transfert → ${to}`,ts:Date.now()});
+  save();closeModal('modal-transfer');renderCompteBalances();renderCompteHist();renderDashboard();toast(`Transfert ${fmt(amount)}: ${from} → ${to}`);
+}
+function openAlipayYuan(){
+  document.getElementById('yuan-bal-disp').textContent=fmtY(S.alipay_yuan);
+  document.getElementById('yuan-ar-disp').textContent=`≈ ${fmt((S.alipay_yuan||0)*(S.settings.yuan_rate||650))}`;
+  document.getElementById('yuan-rate').value=S.settings.yuan_rate||650;
+  document.getElementById('yuan-rate-current').textContent=`1¥ = ${(S.settings.yuan_rate||650).toLocaleString('fr-FR')} Ar`;
+  document.getElementById('yuan-adj').value='';
+  document.getElementById('yuan-preview').textContent='';
+  openModal('modal-yuan');
+}
+function updateYuanPreview(){
+  const rate=parseFloat(document.getElementById('yuan-rate').value)||0;
+  const amt=parseFloat(document.getElementById('yuan-adj').value)||0;
+  const type=document.getElementById('yuan-adj-type').value;
+  const curr=S.alipay_yuan||0;
+  let nw=curr;
+  if(type==='add') nw=curr+amt; else if(type==='sub') nw=curr-amt; else if(type==='set') nw=amt;
+  document.getElementById('yuan-preview').textContent=`Nouveau solde: ${fmtY(nw)} ≈ ${fmt(nw*rate)}`;
+}
+function saveYuan(){
+  const rate=parseFloat(document.getElementById('yuan-rate').value)||S.settings.yuan_rate;
+  const amt=parseFloat(document.getElementById('yuan-adj').value)||0;
+  const type=document.getElementById('yuan-adj-type').value;
+  const curr=S.alipay_yuan||0;
+  let nw=curr;
+  if(amt!==0){if(type==='add')nw=curr+amt;else if(type==='sub')nw=curr-amt;else if(type==='set')nw=amt;}
+  S.settings.yuan_rate=rate;
+  if(amt!==0){const diff=(nw-curr)*rate;S.balances['Alipay']=(S.balances['Alipay']||0)+diff;}
+  S.alipay_yuan=nw;
+  save();closeModal('modal-yuan');renderCompteBalances();renderDashboard();toast(`Alipay: ${fmtY(nw)} · Taux: ${rate} Ar`);
+}
+
+// ============================================================
+// RECEIPT
+// ============================================================
+function buildReceiptHTML(tx, client){
+  const s=S.settings;
+  const rows=(tx.items||[]).map(i=>`<div class="r-row"><span>${i.emoji||''} ${i.name} x${i.qty}</span><span>${fmt(i.price*i.qty)}</span></div>`).join('');
+  return `<div class="r-center"><div style="font-size:15px;font-weight:700;">${s.shop_name}</div>${s.shop_address?`<div style="font-size:10px;">${s.shop_address}</div>`:''}${s.shop_phone?`<div style="font-size:10px;">Tel: ${s.shop_phone}</div>`:''}</div>
+<div class="r-div"></div>
+<div style="font-size:10px;margin-bottom:5px;"><div>N°: ${tx.id.toUpperCase()}</div><div>Date: ${fmtDt(tx.ts)}</div>${client?`<div>Client: ${client}</div>`:''}<div>Caisse: ${emo(tx.caisse)} ${tx.caisse}</div></div>
+<div class="r-div"></div>${rows}<div class="r-div"></div>
+${tx.discount>0?`<div class="r-row"><span>Sous-total</span><span>${fmt(tx.subtotal)}</span></div><div class="r-row"><span>Remise (${tx.discount}%)</span><span>-${fmt(tx.subtotal*tx.discount/100)}</span></div>`:''}
+<div class="r-row r-bold"><span>TOTAL</span><span>${fmt(tx.amount)}</span></div>
+<div class="r-div"></div><div class="r-center" style="font-size:10px;margin-top:4px;">${s.receipt_footer}</div>`;
+}
+function renderReceiptPage(){
+  const prev=document.getElementById('receipt-preview');
+  if(S._lastReceipt){prev.innerHTML=S._lastReceipt;prev.style.display='block';}
+  else prev.style.display='none';
+  const list=document.getElementById('receipt-list');
+  if(!S.receipts.length){list.innerHTML=`<div class="empty"><p>Aucun reçu</p></div>`;return;}
+  list.innerHTML=S.receipts.slice(0,40).map(r=>`
+    <div class="tx-item" onclick="viewReceipt('${r.id}')">
+      <div class="tx-icon" style="background:var(--accent-soft);">🧾</div>
+      <div class="tx-info"><div class="nm">Vente — ${fmt(r.total)}</div><div class="mt">${fmtDt(r.ts)} · ${emo(r.caisse)}</div></div>
+      <button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();printReceiptById('${r.id}')">🖨️</button>
+    </div>`).join('');
+}
+function viewReceipt(id){
+  const r=S.receipts.find(x=>x.id===id); if(!r)return;
+  S._lastReceipt=r.html;
+  document.getElementById('receipt-preview').innerHTML=r.html;
+  document.getElementById('receipt-preview').style.display='block';
+  document.getElementById('receipt-preview').scrollIntoView({behavior:'smooth'});
+}
+function printReceipt(){
+  const prev=document.getElementById('receipt-preview');
+  if(!prev.innerHTML){toast('Aucun reçu','error');return;}
+  document.getElementById('print-zone').innerHTML=prev.innerHTML;
+  window.print();
+}
+function printReceiptById(id){
+  const r=S.receipts.find(x=>x.id===id); if(!r)return;
+  document.getElementById('print-zone').innerHTML=r.html; window.print();
+}
+function bluetoothPrint(){
+  if(!navigator.bluetooth){toast('Web Bluetooth: utilisez Chrome','error');return;}
+  const prev=document.getElementById('receipt-preview');
+  if(!prev.innerHTML){toast('Aucun reçu','error');return;}
+  const tmp=document.createElement('div'); tmp.innerHTML=prev.innerHTML;
+  const text=tmp.innerText;
+  navigator.bluetooth.requestDevice({filters:[{name:'B11-70604273'}],optionalServices:['000018f0-0000-1000-8000-00805f9b34fb']})
+    .then(d=>{toast('Connexion BT...');return d.gatt.connect();})
+    .then(s=>s.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb'))
+    .then(s=>s.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb'))
+    .then(c=>c.writeValue(new TextEncoder().encode(text+'\n\n\n')))
+    .then(()=>toast('Impression BT envoyée ✓'))
+    .catch(e=>toast('Erreur BT: '+(e.message||'Échec'),'error'));
+}
+function openNewReceipt(){
+  document.getElementById('rc-client').value='';
+  document.getElementById('rc-disc').value='';
+  document.getElementById('rc-items-list').innerHTML='';
+  addRcLine(); openModal('modal-receipt-new');
+}
+function addRcLine(){
+  const list=document.getElementById('rc-items-list');
+  const i=list.children.length;
+  const d=document.createElement('div');
+  d.style.cssText='display:flex;gap:5px;margin-bottom:7px;align-items:center;';
+  d.innerHTML=`<input class="input" style="flex:2;" placeholder="Article" id="ri-n-${i}"><input class="input" type="number" style="flex:1;min-width:0;" placeholder="Qté" id="ri-q-${i}" value="1"><input class="input" type="number" style="flex:1;min-width:0;" placeholder="Prix" id="ri-p-${i}"><button class="btn-icon" onclick="this.parentElement.remove()" style="flex-shrink:0;font-size:13px;">✕</button>`;
+  list.appendChild(d);
+}
+function saveManualReceipt(){
+  const list=document.getElementById('rc-items-list');
+  const items=[];
+  for(let i=0;i<list.children.length;i++){
+    const n=document.getElementById(`ri-n-${i}`); const q=document.getElementById(`ri-q-${i}`); const p=document.getElementById(`ri-p-${i}`);
+    if(n&&n.value.trim()) items.push({name:n.value.trim(),qty:parseInt(q?.value)||1,price:parseFloat(p?.value)||0,emoji:'📦'});
+  }
+  if(!items.length){toast('Ajoutez au moins un article','error');return;}
+  const sub=items.reduce((s,i)=>s+i.price*i.qty,0);
+  const disc=parseFloat(document.getElementById('rc-disc').value)||0;
+  const total=sub*(1-disc/100);
+  const caisse=document.getElementById('rc-caisse').value;
+  const client=document.getElementById('rc-client').value;
+  const tx={id:uid(),type:'sale',caisse,amount:total,subtotal:sub,discount:disc,items,note:'',ts:Date.now()};
+  S.transactions.unshift(tx);
+  S.balances[caisse]=(S.balances[caisse]||0)+total;
+  const html=buildReceiptHTML(tx,client);
+  S.receipts.unshift({id:uid(),txId:tx.id,html,ts:Date.now(),caisse,total,client});
+  S._lastReceipt=html;
+  save();closeModal('modal-receipt-new');renderReceiptPage();toast('Reçu créé ✓');
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function openSettings(){
+  const s=S.settings;
+  document.getElementById('s-name').value=s.shop_name;
+  document.getElementById('s-phone').value=s.shop_phone;
+  document.getElementById('s-addr').value=s.shop_address;
+  document.getElementById('s-currency').value=s.currency;
+  document.getElementById('s-yuan-rate').value=s.yuan_rate||650;
+  document.getElementById('s-footer').value=s.receipt_footer;
+  document.getElementById('toggle-dark').className='toggle'+(s.dark?' on':'');
+  document.getElementById('toggle-stock').className='toggle'+(s.stock_alert?' on':'');
+  openModal('modal-settings');
+}
+function saveSettings(){
+  S.settings.shop_name=document.getElementById('s-name').value||'MaCaisse Pro';
+  S.settings.shop_phone=document.getElementById('s-phone').value;
+  S.settings.shop_address=document.getElementById('s-addr').value;
+  S.settings.currency=document.getElementById('s-currency').value;
+  S.settings.yuan_rate=parseFloat(document.getElementById('s-yuan-rate').value)||650;
+  S.settings.receipt_footer=document.getElementById('s-footer').value;
+  document.getElementById('header-title').textContent=S.settings.shop_name;
+  save();closeModal('modal-settings');toast('Paramètres sauvegardés');
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='macaisse_backup_'+todayStr()+'.json';a.click();URL.revokeObjectURL(url);
+  toast('Données exportées');
+}
+function importData(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{try{const d=JSON.parse(e.target.result);Object.assign(S,d);save();applyTheme();renderDashboard();toast('Importé ✓');closeModal('modal-settings');}catch{toast('Fichier invalide','error');}};
+  reader.readAsText(file);
+}
+function clearAll(){
+  if(confirm('⚠️ Effacer TOUTES les données? Cette action est irréversible.'))
+    {localStorage.removeItem(STORAGE_KEY);location.reload();}
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function init(){
+  // Force fresh start — clear old v1 data
+  localStorage.removeItem('macaisse_data');
+  load();
+  // Ensure arrays exist
+  ['refs','costs','transports','gains','products','transactions','receipts'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[];});
+  if(!S.ui)S.ui={};
+  applyTheme();
+  document.getElementById('header-title').textContent=S.settings.shop_name;
+  document.getElementById('header-date').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  renderDashboard();
+  document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+}
+init();
+</script>
+</body>
+</html>
